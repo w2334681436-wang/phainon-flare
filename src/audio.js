@@ -11,6 +11,7 @@ export class Score {
     this.effortIndex = 0;
     this.pulseIndex = 0;
     this.fading = false;
+    this.gateTarget = 0;
     this.request = 0;
     this.cryIndex = 0;
     this.chosen = 0;
@@ -188,6 +189,7 @@ export class Score {
     s.stop(t + d + 0.03);
   }
   ramp(target,dt){
+    this.gateTarget=target;
     const g=this.gate.gain,t=this.ctx.currentTime;
     const now=Math.max(0,Math.min(.61,g.value));
     g.cancelScheduledValues(t);g.setValueAtTime(now,t);
@@ -217,7 +219,7 @@ export class Score {
     const t=this.ctx.currentTime,cut=this.silenceAt?Math.min(t,this.silenceAt):t;
     this.offset=(this.offset+Math.max(0,cut-this.since))%this.song.duration;
     this.player.stop(t);this.player.disconnect();
-    this.player=null;this.silenceAt=0;
+    this.player=null;this.silenceAt=0;this.gateTarget=0;
     this.gate.gain.cancelScheduledValues(t);this.gate.gain.setValueAtTime(0,t);
   }
   fadeOut(seconds) {
@@ -239,8 +241,9 @@ export class Score {
     this.offset = 0.68;
     this.last = {};
   }
-  step(g, playing) {
+  step(g, playing, choosing = false) {
     const c = this.ctx;
+    const target = .61 * (choosing || g.state === 'boon' ? .68 : 1);
     if (
       !c ||
       !this.song ||
@@ -263,11 +266,14 @@ export class Score {
       else{
         // Resume in the middle of a fade using the same source and cursor.
         this.silenceAt=0;
-        this.ramp(.61,.49);
+        this.ramp(target,.49);
         return;
       }
     }
-    if (this.player) return;
+    if (this.player) {
+      if (this.gateTarget !== target) this.ramp(target,.38);
+      return;
+    }
     this.fading = false;
     this.player = c.createBufferSource();
     this.player.buffer = this.song;
@@ -275,7 +281,7 @@ export class Score {
     this.player.connect(this.band);
     this.since = c.currentTime;
     this.player.start(this.since, this.offset);
-    this.ramp(.61,.55);
+    this.ramp(target,.55);
     this.fader.gain.cancelScheduledValues(this.since);
     this.fader.gain.setValueAtTime(0.01, this.since);
     this.fader.gain.linearRampToValueAtTime(0.89, this.since + 0.21);
