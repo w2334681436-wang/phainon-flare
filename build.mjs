@@ -20,9 +20,17 @@ const css = read('src/ui.css').replace(
   /@art:([a-z-]+)@/g,
   (_, n) => 'data:image/webp;base64,' + fs.readFileSync('art/' + n + '.webp').toString('base64'),
 );
+const boot=dev?js:read('src/landscape.js')+`
+if(window === window.top && !navigator.userAgent.includes('FlareShell/') &&
+   (navigator.maxTouchPoints>0 || innerHeight>innerWidth)) {
+  mountWideGame();
+} else {
+  ${js}
+}
+`;
 const template = read('src/template.html')
   .replace('/*STYLE*/', () => css)
-  .replace('/*SCRIPT*/', () => js);
+  .replace('/*SCRIPT*/', () => boot);
 const page=template + '\n<!--\n' + read('node_modules/three/LICENSE') + '\n-->\n';
 const version=read('app/AndroidManifest.xml').match(/android:versionCode="(\d+)"/)[1];
 const core=page+'<!--FLARE-SOLAR/'+version+'/';

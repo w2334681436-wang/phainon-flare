@@ -280,6 +280,7 @@ function capture(film = false) {
   if(!film && (!compact||opt.inputMode==='keyboard'))lock();
 }
 function fullscreen() {
+  const document = window.frameElement?.id === 'wideGame' ? window.parent.document : window.document;
   try {
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});

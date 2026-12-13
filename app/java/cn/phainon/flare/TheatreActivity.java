@@ -177,7 +177,28 @@ public final class TheatreActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        stage = new FrameLayout(this);
+        // Some tablets and split-screen hosts ignore requested orientations.
+        // Transform the entire child so Android inversely maps every pointer.
+        stage = new FrameLayout(this) {
+            @Override protected void onMeasure(int ws, int hs) {
+                int w = MeasureSpec.getSize(ws), h = MeasureSpec.getSize(hs);
+                setMeasuredDimension(w,h);
+                for (int i=0;i<getChildCount();i++) {
+                    getChildAt(i).measure(MeasureSpec.makeMeasureSpec(Math.max(w,h), MeasureSpec.EXACTLY),
+                                          MeasureSpec.makeMeasureSpec(Math.min(w,h), MeasureSpec.EXACTLY));
+                }
+            }
+            @Override protected void onLayout(boolean changed,int l,int t,int r,int b) {
+                int w=r-l, h=b-t;
+                for(int i=0;i<getChildCount();i++) {
+                    View child=getChildAt(i);
+                    child.setPivotX(0); child.setPivotY(0);
+                    child.setRotation(h>w?90f:0f);
+                    child.setTranslationX(h>w?w:0f);
+                    child.layout(0,0,Math.max(w,h),Math.min(w,h));
+                }
+            }
+        };
         stage.setBackgroundColor(0xff110f18);
         setContentView(stage);
         immerse();

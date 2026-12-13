@@ -13,8 +13,8 @@ parser.add_argument('apk', type=pathlib.Path, help='Delivered fan game v1.0 sign
 parser.add_argument('html', type=pathlib.Path, help='Standalone HTML from the same release')
 parser.add_argument('--rebuilt', type=pathlib.Path, default=root/'out'/'Flare-aligned-unsigned.apk')
 args = parser.parse_args()
-apk_digest = 'b092be21eba7e2c8911c3165bce5d1bc4762af4f92cfdf22d11b0436d7b72c7a'
-html_digest = '44ffa179211ef456eea814b9bf7969ef989fa160356f828eb6661b31036ffeee'
+apk_digest = 'cef2452c20d1ab9d8cc0d47f076fbfcc983bb959f6d108eeebf7831c9473f5c0'
+html_digest = '46545267e63749268e6adb070022fac8acfc943a1bd03fccc9bcf590f8b7fb7c'
 
 def verify(ok, name):
     if not ok:

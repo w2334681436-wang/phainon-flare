@@ -18,10 +18,11 @@ with sync_playwright() as pw:
         p.on('request', lambda r: requests.append(r.url))
         p.context.set_offline(True)
         p.goto((cwd.parent / 'Flare.html').as_uri())
-        p.locator('[data-a=start]').wait_for(state='visible', timeout=120000)
+        game=p.frame_locator('#wideGame') if touch else p
+        game.locator('[data-a=start]').wait_for(state='visible', timeout=120000)
 
         def tap(sel):
-            l = p.locator('[data-a="' + sel + '"]').first
+            l = game.locator('[data-a="' + sel + '"]').first
             if touch:
                 l.tap(timeout=120000)
             else:
@@ -30,12 +31,12 @@ with sync_playwright() as pw:
         tap('modes')
         tap('mode1')
         tap('start')
-        p.locator('[data-a=skip]').first.wait_for(state='visible', timeout=120000)
+        game.locator('[data-a=skip]').first.wait_for(state='visible', timeout=120000)
         if touch:
             tap('skip')
         else:
             p.keyboard.press('Enter')
-        p.locator('#pause').wait_for(state='visible', timeout=120000)
+        game.locator('#pause').wait_for(state='visible', timeout=120000)
         if touch:
             p.touchscreen.tap(737, 139)
         else:
@@ -45,17 +46,18 @@ with sync_playwright() as pw:
             p.wait_for_timeout(490)
         if touch:
             p.set_viewport_size({'width': 390, 'height': 844})
+            p.frames[1].wait_for_function('innerWidth > innerHeight')
             p.wait_for_timeout(350)
             tap('pause')
         else:
             p.keyboard.press('p')
-        p.locator('[data-a=home]').wait_for(timeout=120000)
+        game.locator('[data-a=home]').wait_for(timeout=120000)
         tap('home')
         tap('modes')
         tap('mode0')
         tap('start')
         p.keyboard.press('Enter')
-        p.wait_for_function("document.querySelector('#reel').hidden",timeout=90000)
+        game.locator('#reel').wait_for(state='hidden', timeout=90000)
         p.keyboard.down('w')
         p.keyboard.down('j')
         p.wait_for_timeout(1200)
@@ -65,14 +67,14 @@ with sync_playwright() as pw:
         tap('home')
         print('reload', p.evaluate('localStorage.length'), flush=True)
         p.reload()
-        p.locator('[data-a=continue]').wait_for(state='visible', timeout=120000)
+        game.locator('[data-a=continue]').wait_for(state='visible', timeout=120000)
         tap('continue')
-        p.locator('#pause').wait_for(state='visible', timeout=120000)
+        game.locator('#pause').wait_for(state='visible', timeout=120000)
         p.keyboard.press('p')
-        p.locator('[data-a=home]').first.wait_for(state='visible')
+        game.locator('[data-a=home]').first.wait_for(state='visible')
         print('SAVE', p.evaluate('JSON.parse(localStorage.getItem("phainon.flare.advance.save"))'), flush=True)
         print('errors', errors, 'requests', [x[:22] for x in requests], flush=True)
         assert not errors
-        assert all((r.startswith(('file:','blob:','data:')) for r in requests))
+        assert all((r.startswith(('file:','blob:','data:','about:srcdoc')) for r in requests))
         p.close()
     b.close()
