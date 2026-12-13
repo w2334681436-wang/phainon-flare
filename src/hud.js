@@ -5,7 +5,7 @@ const portraits = [baseFace, sunFace].map((src) => {
   img.src = src;
   return img;
 });
-import { escapeDirection } from './break.js';
+import { escapeDirection, pullFalloff } from './break.js';
 import { V } from './shape.js';
 import { smooth, clamp, PI, TAU, dist, angle, diff } from './common.js';
 import { actions, skills, chapters } from './game.js';
@@ -564,12 +564,12 @@ export class Hud {
     }
     for (const zone of g.zones) {
       if (zone.kind !== 'gravity') continue;
-      const margin=dist(p,zone)-zone.r, inside=margin<0;
+      const margin=dist(p,zone)-zone.r, inside=margin<0, pulling=margin<pullFalloff;
       const ang=diff(escapeDirection(zone,p),p.yaw);
       const color=inside?'#ffb38d':'#ffe2a1';
       const shift=Math.min(h*.184,94*u);
       const marker=shift*.59;
-      if(inside){
+      if(pulling){
         c.save();
         c.translate(X,Y);
         c.rotate(ang);
@@ -579,7 +579,7 @@ export class Hud {
         poly([-8*u,12*u,0,4*u,8*u,12*u,0,9*u],W,1,true);
         c.restore();
       }
-      const zoneText=(inside?'向外冲刺  '+Math.ceil(-margin)+' m':'已脱离  +'+Math.floor(margin)+' m')+'   ·   '+zone.life.toFixed(1)+' s';
+      const zoneText=(inside?'向外冲刺  '+Math.ceil(-margin)+' m':pulling?'仍受引力  '+Math.ceil(pullFalloff-margin)+' m':'已脱离引力')+'   ·   '+zone.life.toFixed(1)+' s';
       const len=Math.min(w*.68,229*u);
       rect(X-len/2,Y+shift-16*u,len,30*u,'#0b0b15de');
       rect(X-len/2,Y+shift+13*u,len*zone.life/zone.dur,2*u,color);
