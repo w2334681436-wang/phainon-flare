@@ -1,7 +1,7 @@
-import {advanceCharge} from './charge.js';
+import {advanceCharge,entranceLocked} from './charge.js';
 import { brace,braceDuration,blastRange,attract } from './break.js';
 import { defeat, sink } from './coda.js';
-import { arrival, orbit, hitBeat, returnFlight, touchdown } from './duelsky.js';
+import { arrival, orbit, hitBeat, returnFlight, touchdown, beatCenter, beatPhase } from './duelsky.js';
 import { rain, advanceMeteor } from './impact.js';
 // Simulation is deterministic for a given sequence of inputs and random numbers.
 // No browser or renderer dependencies. Units are metres, radians and seconds.
@@ -139,6 +139,7 @@ function makePlayer() {
     dashN: 2,
     dashMax: 2,
     dash: 0,
+    dashVisual: 0,
     dashCD: 0,
     dashDir: 0,
     inv: 0,
@@ -595,7 +596,7 @@ export class Battle {
     p.lock = null;p.manualLock=false;
     p.attack = null;
     p.queue = null;
-    p.dash = 0;
+    p.dash = p.dashVisual = 0;
     p.hp = p.max;
     if (this.mode !== 'story') p.energy = 12;
     p.reprisal = p.fury = 0;
@@ -707,11 +708,11 @@ export class Battle {
   command(key) {
     if (!this.active || this.fall) return;
     const p = this.p;
-    p.entrance=null;
+    if(entranceLocked(p))return;
     if (this.clash) {
       const d = this.clash;
       if ((key === 'atk' || key === 'guard') && !d.contact && !d.result && d.t > 0.025) {
-        const offset = d.t - d.len * 0.58;
+        const offset = d.t - d.len * d.center;
         d.result =
           key !== d.need
             ? '错招'
@@ -747,7 +748,7 @@ export class Battle {
       p.attack = null;
       p.queue = null;
       p.cd = [0, 0, 0];
-      p.dash = 0;
+      p.dash = p.dashVisual = 0;
       p.guard = false;
       p.dashN = p.dashMax;
       if (this.has(0)) this.heal(p.max * 0.35);
@@ -769,6 +770,7 @@ export class Battle {
       p.dashDir = p.yaw + Math.atan2(x, x === 0 && z === 0 ? -1 : z);
       p.inv = Math.max(0.315, p.inv);
       p.dash = 0.218;
+      p.dashVisual = .54;
       p.perfect = 0.223;
       p.dashN--;
       p.attack = null;
@@ -850,7 +852,7 @@ export class Battle {
   }
   stepPlayer(dt, input) {
     const p = this.p;
-    tick(p, ['inv', 'perfect', 'dash', 'hit', 'brace', 'block', 'parry', 'chainTime', 'gap', 'airLock'], dt);
+    tick(p, ['inv', 'perfect', 'dash', 'dashVisual', 'hit', 'brace', 'block', 'parry', 'chainTime', 'gap', 'airLock'], dt);
     p.glide = Math.max(0, p.glide - dt);
     if (!p.gap) p.combo = 0;
     if (p.chainTime === 0) p.chain = 0;
@@ -1047,11 +1049,12 @@ export class Battle {
       side: a.side,
     };
     if (this.has(11)) this.clash.window *= 1.35;
+    this.clash.center=beatCenter(this.clash);
     p.queue = p.attack = null;
     p.guard = false;
     p.block = p.parry = 0;
     p.inv = 0.51;
-    p.dash = 0;
+    p.dash = p.dashVisual = 0;
     this.clash.previousLock=p.lock===a && !!p.manualLock;
     p.lock = a;
     a.guard = 0;
@@ -1120,8 +1123,8 @@ export class Battle {
         hit: false,
         g: !!p.god,
       };
-    p.attack.time = d.t;
-    let u = clamp(d.t / d.len);
+    let u = beatPhase(d);
+    p.attack.time = u*d.len;
     if (!d.rush && u > 0.338) {
       this.emit('crossAir', { i: d.i, side: d.side, attack: d.need === 'atk', a });
       d.rush = true;
@@ -1130,7 +1133,7 @@ export class Battle {
     a.bladeTime = u;
     a.tell = smooth(u / 0.56) * (1 - smooth((u - 0.54) / 0.25));
     a.strike = Math.sin(PI * smooth((u - 0.54) / 0.46));
-    if (!d.contact && u >= 0.58 && (d.result || d.t >= d.len * 0.58 + d.window * 0.63)) {
+    if (!d.contact && d.t >= d.len*d.center && (d.result || d.t >= d.len*d.center + d.window*.63)) {
       d.contact = true;
       const precise = d.result === '完美',
         success = d.won;
@@ -1167,6 +1170,7 @@ export class Battle {
         d.need = d.i === 1 ? (d.need === 'guard' ? 'atk' : 'guard') : a.side === 1 ? 'atk' : 'guard';
         d.len -= this.mode === 'drill' ? 0.06 : 0.079;
       }
+      d.center=beatCenter(d);
       d.result = '';
       d.won = false;
       d.t = 0;
