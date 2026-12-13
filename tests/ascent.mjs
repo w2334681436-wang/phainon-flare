@@ -158,6 +158,20 @@ console.log(
 console.log(
   'PASS dash stops behind wall, no timer transition, all five seams and two selections preserve position and camera',
 );
+{
+  const g=new Battle();let entrances=0,cuts=0;
+  g.onEntrance=()=>entrances++;
+  g.beforeDescent=()=>cuts++;
+  for(let i=0;i<3;i++){
+    g.start('story');g.skip();g.skip();
+    assert.equal(g.state,'wave');assert.equal(entrances,i+1);
+  }
+  g.wave=4;g.enter('breath');g.road.open=true;g.road.breach=2;g.p.z=g.road.end;
+  g.advanceStory(0);
+  assert.equal(cuts,1);assert.equal(g.state,'breath');
+  g.descent();assert.equal(g.state,'descent');assert(g.boss);
+  console.log('PASS entrance every fresh story and deferred descent hook');
+}
 function trial(which) {
   const g = new Battle();
   g.start('story', 1);
