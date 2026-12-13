@@ -474,7 +474,7 @@ export class Overlay {
       this.absorb(null);
     }
     if (['lost', 'won', 'boon'].includes(s)) {
-      this.call.release();
+      this.call.release(s === 'boon');
       this.page = s;
       if (s !== 'boon') {
         let g = this.game,
