@@ -1,4 +1,4 @@
-import {headMotion,startCharge} from './charge.js';
+import {headMotion,startCharge,entranceLocked,entranceOpacity} from './charge.js';
 import {MenuSound} from './menuSound.js';
 import { titleScene } from './mantle.js';
 import { frameFall } from './coda.js';
@@ -132,7 +132,7 @@ let baseW, baseH, pixelW, pixelH;
 let bossTransition = null;
 const game = new Battle(event);
 // Presentation-only hook: the deterministic battle can also run without a DOM.
-game.onEntrance = () => { if (opt.motion) startCharge(game.p); };
+game.onEntrance = () => { startCharge(game.p);clearInput();syncEntrance(); };
 game.beforeDescent = () => {
   if (bossTransition) return;
   bossTransition = {age:0, cut:false};
@@ -255,6 +255,12 @@ function event(type, object) {
   hud.event(type, object, game);
   music.event(type, object);
 }
+function syncEntrance(){
+  const opacity=ui?.page==='play'?entranceOpacity(game.p):1;
+  canvas.style.opacity=String(opacity);
+  const pause=app.querySelector('#pause');
+  if(pause){pause.style.opacity=String(opacity);pause.style.pointerEvents=opacity<1?'none':'';}
+}
 function clearInput() {
   keys.clear();
   pointers.clear();
@@ -358,10 +364,10 @@ function resize() {
   needsStill = true;
 }
 function look(dx, dy) {
-  if (ui.rite || ui.page !== 'play' || !game.active || game.fall || game.clash?.sky) return;
+  if (ui.rite || ui.page !== 'play' || !game.active || entranceLocked(game.p) || bossTransition || game.fall || game.clash?.sky) return;
   let p = game.p;
   if (p.lock) return;
-  if(Math.abs(dx)+Math.abs(dy)>2) {p.aimRest=.24;p.entrance=null;}
+  if(Math.abs(dx)+Math.abs(dy)>2) p.aimRest=.24;
   let coeff =
     ((opt.touch ? Math.min(0.0072, 3.91 / Math.max(innerWidth, innerHeight)) : 0.00244) * opt.sens) / 100;
   p.yaw += dx * coeff;
@@ -449,6 +455,7 @@ function controls() {
       }
       return;
     }
+    if (ui.page==='play' && (entranceLocked(game.p)||bossTransition)) { e.preventDefault();return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (ui.page === 'photo') {
       e.preventDefault();
@@ -500,7 +507,7 @@ function controls() {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
-    if (ui.rite || ui.page !== 'play') return;
+    if (ui.rite || ui.page !== 'play' || entranceLocked(game.p) || bossTransition) return;
     e.preventDefault();
     if (e.pointerType === 'touch' || e.pointerType === 'pen' || (opt.touch && e.button===0)) {
       if(e.pointerType!=='mouse'&&locked){
@@ -574,7 +581,7 @@ function controls() {
   window.addEventListener('pointerup', up);
   canvas.addEventListener('lostpointercapture', up);
   window.addEventListener('mousedown', (e) => {
-    if (ui.rite || opt.touch || e.sourceCapabilities?.firesTouchEvents || ui.page !== 'play' || !locked) return;
+    if (ui.rite || opt.touch || e.sourceCapabilities?.firesTouchEvents || ui.page !== 'play' || !locked || entranceLocked(game.p) || bossTransition) return;
     if (e.button === 0 && !mouse) {
       mouse = true;
       game.command('atk');
@@ -651,10 +658,10 @@ function update(dt) {
     p.z = pr ? 16 : 12.35;
     p.y = pr ? 1.05 : 1.66;
   }
-  const inputFrame = input();
+  const inputFrame = entranceLocked(p)?{}:input();
   const turn = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft')),
     up = Number(keys.has('ArrowUp')) - Number(keys.has('ArrowDown'));
-  if (game.active && !game.clash && !game.fall && (!p.lock || turn || up)) {
+  if (game.active && !entranceLocked(p) && !game.clash && !game.fall && (!p.lock || turn || up)) {
     if (turn || up) {p.lock = null;p.manualLock=false;p.aimRest=.26;}
     p.yaw += turn * dt * 2.6;
     p.pitch = clamp(p.pitch + up * dt * 1.73, -1.13, 1.31);
@@ -720,7 +727,8 @@ function draw(dt, ds) {
     charging ? 8.11 : 4.45,
     dt,
   );
-  haze.revelation.value = game.state === 'ending' ? smooth(game.clock/2.13) : 0;
+  // The enlarged Nanook composition is already set while the boss scene masks the sky.
+  haze.revelation.value = game.wave===5 && game.mode!=='endless' ? 1 : 0;
   haze.singularity.value =
     game.state === 'descent'
       ? smooth((game.clock - 0.16) / 2.81)
@@ -845,6 +853,7 @@ function draw(dt, ds) {
     camera, photo?.on||ui.page!=='play'?0:dt,
   );
   hud.draw(game, camera, visual, opt, stick, dt, fps, !locked, photo?.on);
+  syncEntrance();
   if (bossTransition) {
     const t = bossTransition.age;
     const opacity = smooth(t/.78) * (1-smooth((t-.98)/.78));
