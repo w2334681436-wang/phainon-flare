@@ -309,14 +309,16 @@ export class Score {
     const n = this.note.bind(this),
       rec = this.recording.bind(this);
     this.pan = 0;
-    const slice = (id, amp, rate, side = 0, l = 0) => {
+    const slice = (id, amp, rate, side = 0, l = 0, natural = false) => {
       this.pan = -0.47 * side;
       rec('air' + id, amp, rate, l);
       this.pan = 0.47 * side;
       rec('air' + (id === 7 ? 9 : 7), amp * 0.48, rate * 0.82, l + 0.049);
       this.pan = 0;
-      n(1550 * rate, 145, 0.24, 0.32 * amp, 'noise', l, 0.046);
-      n(275 * rate, 43, 0.27, 0.42 * amp, 'noise', l + 0.033, 0.041);
+      if(!natural){
+        n(1550 * rate, 145, 0.24, 0.32 * amp, 'noise', l, 0.046);
+        n(275 * rate, 43, 0.27, 0.42 * amp, 'noise', l + 0.033, 0.041);
+      }
     };
     const crunch = (amp, w = 0.35, l = 0) => {
       n(163, 35, w, amp * 0.8, 'sine', l, 0.003);
@@ -432,8 +434,8 @@ export class Score {
         }
         break;
       case 'crossAir':
-        slice(o.attack ? 4 : 7, 0.67, 0.98 + (o.i % 4) * 0.079, o.side);
-        slice(o.attack ? 9 : 1, 0.44, 1.21, -o.side, 0.062);
+        slice(o.attack ? 4 : 7, 0.67, 0.98 + (o.i % 4) * 0.079, o.side,0,true);
+        slice(o.attack ? 9 : 1, 0.44, 1.21, -o.side, 0.062,true);
         break;
       case 'cross':
         if (!o.miss && (o.i === 1 || o.i === 7)) effort();
@@ -445,8 +447,8 @@ export class Score {
         metal([0, 3, 2, 5, 1][((o.i ?? -1) + 1) % 5], 1.43, o.miss ? 0.61 : o.perfect ? 1.09 : 0.88);
         this.pan *= -1;
         metal(4, 0.72, 0.68, 0.031);
-        slice(9, 0.66, 0.73, o.side || 1, 0.013);
-        crunch(o.miss ? 0.81 : 0.72, 0.3);
+        slice(9, 0.66, 0.73, o.side || 1, 0.013,k==='cross');
+        if(k!=='cross')crunch(o.miss ? 0.81 : 0.72, 0.3);
         break;
       case 'crossLost':
       case 'injury':
@@ -516,7 +518,7 @@ export class Score {
       case 'skyHit':
         if (o.won && (o.count === 5 || o.count === 11)) shout(o.count === 5 ? 1 : 3, 0.92);
         if (o.won) metal(2, 0.48, 0.96 + o.count * 0.027, 0.061);
-        else crunch(0.85);
+        else metal(4,.65,.68);
         break;
       case 'revival':
         this.punch(0.54, 0.54);
