@@ -75,7 +75,7 @@ for (const response of ['hold', 'good', 'perfect']) {
   let hits = 0;
   for (let i = 0; i < 1550 && g.clash; i++) {
     const d = g.clash;
-    if (response !== 'hold' && d.t >= 0.58 * d.len - (response === 'perfect' ? 0.01 : 0.133) && !d.result)
+    if (response !== 'hold' && d.t >= d.center * d.len - (response === 'perfect' ? 0.01 : 0.133) && !d.result)
       g.command(d.need);
     let before = d.contact;
     g.step(0.01, { fire: true });
