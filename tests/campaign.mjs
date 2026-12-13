@@ -28,7 +28,7 @@ function route(level,perfect=false) {
     const input = {};
     if (g.clash) {
       let b = g.clash;
-      if (!b.result && b.t / b.len >= 0.568) g.command(b.need);
+      if (!b.result && b.t / b.len >= b.center-.012) g.command(b.need);
     } else if (g.active) {
       const enemy = g.track(158);
       const pull = g.zones.find((x) => x.kind === 'gravity');
