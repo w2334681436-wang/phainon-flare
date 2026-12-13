@@ -1,6 +1,15 @@
 import { brace } from './break.js';
 import { height, angle, dist, diff, damp, clamp, lerp, smooth, PI } from './common.js';
 const phase = (t, a, b) => smooth((t - a) / (b - a));
+export function beatCenter(d){
+  const positions=[.46,.64,.53,.39,.61,.48,.66,.43,.57,.63,.45,.55];
+  const index=(d.i+(d.side>0?0:3))%positions.length;
+  return clamp(positions[index],d.window/d.len+.035,1-.63*d.window/d.len-.12);
+}
+export function beatPhase(d){
+  const t=clamp(d.t/d.len),c=d.center??.58;
+  return t<c?.58*t/c:.58+.42*(t-c)/(1-c);
+}
 export function arrival(g, dt) {
   const t = g.clock,
     a = g.boss,
@@ -80,12 +89,13 @@ export function arrival(g, dt) {
   });
   for (let j of [3, 5, 7, 9])
     if (Math.random() > 0.5) [d.sequence[j], d.sequence[j + 1]] = [d.sequence[j + 1], d.sequence[j]];
+  d.center=beatCenter(d);
   g.approach = null;
 }
 export function orbit(g, d, dt) {
   const p = g.p,
     a = g.boss,
-    u = clamp(d.t / d.len);
+    u = beatPhase(d);
   const f = d.i + u,
     spin = d.heading + 0.47 * Math.sin(f * 0.54) + 0.143 * f;
   const impact = phase(u, 0.51, 0.66) * (1 - phase(u, 0.66, 1.0)),
