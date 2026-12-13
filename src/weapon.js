@@ -842,13 +842,14 @@ export function weapon() {
       v=merge(v,[.513,-.319,-.694,-.456,.125,-.25],w);
     }
     if (a) preGuard = null;
-    if (p.dash > 0) {
-      v = merge(
-        v,
-        [0.378, -0.395, -0.54, -0.41, -0.71, -1.33],
-        Math.pow(Math.sin((p.dash / 0.218) * PI), 0.67),
-      );
-      cast = true;
+    if (p.dashVisual > 0 && !game.clash && !p.transform && !dying) {
+      const age=.54-p.dashVisual;
+      // Independent visual envelope: physical dash still lasts .218s, but the
+      // blade and supporting hand ease through a .32s follow-through.
+      const weight=smooth(age/.095)*(1-smooth((age-.17)/.37));
+      v = merge(v,[.378,-.395,-.54,-.41,-.71,-1.33],weight);
+      leftPose=merge(leftPose,[-.41,-.26,-.55,-.31,.15,-.92],weight);
+      if(weight>.12)cast=true;
     }
     if (p.transform) {
       const raise = [0.006, -0.168, -0.461, -0.18, 0.084, 0.023],
