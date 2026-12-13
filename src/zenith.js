@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { clamp, smooth, TAU, PI, angle } from './common.js';
 import { haze } from './shape.js';
+import { pullFalloff } from './break.js';
 import { surfaceAt as floor } from './impact.js';
 const { sin, cos, pow, max, min, abs } = Math;
 const pearl = 0xd2e2ff,
@@ -726,6 +727,8 @@ export function constellation(scene, { line, ring, glow, chip }) {
         ring(q.x,.17,q.z,r,.192,gold,power,.32,0,TAU,0,true);
         ring(q.x,.17,q.z,r-.26,.052,pearl,power,.11,0,TAU,0,true);
         dial(q.x,q.z,r,36,power,gold);
+        // The faint outer circle marks the reach of attraction, not the blast.
+        ring(q.x,.15,q.z,r+pullFalloff,.058,pearl,power*.28,.07,0,TAU,0,true);
         for(let j=0;j<3;j++){
           const k=(rate+j/3)%1;
           ring(q.x,.15,q.z,r*(1-k),.043+.081*k,pearl,power*.53*sin(PI*k),.13,0,TAU,0,true);
@@ -739,7 +742,7 @@ export function constellation(scene, { line, ring, glow, chip }) {
           },.073,power*.89*sin(PI*k),j%3?-.79:.71);
         }
         for(let j=0;j<73;j++){
-          const k=(j*.618034+rate*.66)%1,d=(r+3)*(1-k),w=j*16.11+k*k*1.66-t*.47;
+          const k=(j*.618034+rate*.66)%1,d=(r+pullFalloff)*(1-k),w=j*16.11+k*k*1.66-t*.47;
           const x=q.x+sin(w)*d,z=q.z-cos(w)*d;
           const y=floor(x,z)+.16+(.69+j%7)*k*k,
             size=(.03+.014*(j%9))*sin(PI*k);
