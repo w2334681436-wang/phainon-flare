@@ -46,7 +46,7 @@ for (let level of [0, 1, 2])
         if (d) {
           g.command('dash');
           assert(g.clash === d);
-          if (d.i < target && d.t >= 0.56 * d.len && !d.contact) g.command(d.need);
+          if (d.i < target && d.t >= (d.center-.02) * d.len && !d.contact) g.command(d.need);
           assert(g.boss.y > 9 && g.p.y > 11);
         }
         g.step(1 / rate, { fire: true, guard: true });
@@ -262,7 +262,7 @@ assert.equal(damage(8, 99), 130);
   let dt = 1 / 90,
     t = 0;
   while (g.clash) {
-    if (g.clash.t / g.clash.len > 0.56) g.command(g.clash.need);
+    if (g.clash.t / g.clash.len > g.clash.center-.02) g.command(g.clash.need);
     g.step(dt);
     t += dt;
   }
@@ -273,7 +273,7 @@ assert.equal(damage(8, 99), 130);
   g.blockStart(g.boss);
   let ground = 0;
   while (g.clash) {
-    if (g.clash.t / g.clash.len > 0.56) g.command(g.clash.need);
+    if (g.clash.t / g.clash.len > g.clash.center-.02) g.command(g.clash.need);
     g.step(dt);
     ground += dt;
   }
