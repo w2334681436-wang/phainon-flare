@@ -23,4 +23,4 @@ as "$d/setup.s" -o "$d/setup.o"
 readelf -rW "$d/setup.o" | awk '/R_X86_64/ && ($3!="R_X86_64_64" || $7!="0") {print;exit 1}' 
 for name in game setup; do objcopy -O pe-x86-64 --rename-section .rodata=.rdata "$d/$name.o" "$d/$name.obj"; done
 mkdir -p ../out
-ld -mi386pep --subsystem windows --entry start --no-insert-timestamp "$d/setup.obj" "$d/game.obj" "$d"/*.a -o ../out/Flare-Setup-1.0.0.exe
+ld -mi386pep --subsystem windows --entry start --no-insert-timestamp "$d/setup.obj" "$d/game.obj" "$d"/*.a -o ../out/Flare-Setup.exe

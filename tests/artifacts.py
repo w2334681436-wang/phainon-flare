@@ -1,4 +1,4 @@
-"""Compare a 1.0.0 release to files built from source, without any private key.
+"""Compare a 1.0 release to files built from source, without any private key.
 Use apksigner verify separately to verify Android signatures.
 """
 import argparse
@@ -9,12 +9,12 @@ from sys import exit
 
 root = pathlib.Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('apk', type=pathlib.Path, help='Delivered fan game v1.0.0 signed APK')
+parser.add_argument('apk', type=pathlib.Path, help='Delivered fan game v1.0 signed APK')
 parser.add_argument('html', type=pathlib.Path, help='Standalone HTML from the same release')
 parser.add_argument('--rebuilt', type=pathlib.Path, default=root/'out'/'Flare-aligned-unsigned.apk')
 args = parser.parse_args()
-apk_digest = '85892b77030b9583459a65b1d1121b1b4b8777a07eb96c64aa30cac4b18e9129'
-html_digest = '47760a1ccd4bdb4fddb831ebc0b5a33be07adace0dc0732eaa842aa1fff5dcee'
+apk_digest = 'b092be21eba7e2c8911c3165bce5d1bc4762af4f92cfdf22d11b0436d7b72c7a'
+html_digest = '44ffa179211ef456eea814b9bf7969ef989fa160356f828eb6661b31036ffeee'
 
 def verify(ok, name):
     if not ok:

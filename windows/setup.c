@@ -16,7 +16,7 @@ extern void CoUninitialize(void);
 extern const char payload[],payloadEnd[];
 W dir[512],dest[512],tmp[512],desk[512],menu[512];
 const U cls[]={0x21401,0,0xc0,0x46000000}, iid[]={0x214f9,0,0xc0,0x46000000},persist[]={0x10b,0,0xc0,0x46000000};
-#define TITLE L"耀斑 · 逐日  1.0.0"
+#define TITLE L"耀斑 · 逐日"
 #define LINK L"\\耀斑 · 逐日.lnk"
 typedef int (*Method)(P,...);
 #define call(obj,i,...) ((*(Method**)(obj))[i](obj,##__VA_ARGS__))

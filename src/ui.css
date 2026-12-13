@@ -1698,3 +1698,13 @@ body.captured #skip::before {
 .line.patch a:active{color:white}
 
 .shutterNote{display:block;color:#d5c9b4;padding:.2rem .1rem .65rem;font-size:.85em}
+
+/* Preserve the original title artwork width with the full game name. */
+.menu .logo { container-type: inline-size; width: 100%; }
+.menu .logo h1 {
+  white-space: nowrap;
+  font-size: min(5.25vw, 10vh, 88px);
+  font-size: min(17cqw, 11vh, 88px);
+  letter-spacing: .035em;
+  padding: .16em 0 .32em;
+}

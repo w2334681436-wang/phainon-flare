@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_title">耀斑 · 逐日 2.3</string>
+    <string name="app_title">耀斑 · 逐日</string>
     <style name="Theatre" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">#100e14</item>
         <item name="android:windowFullscreen">true</item>

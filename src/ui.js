@@ -176,7 +176,7 @@ export class Overlay {
       icon('sound', this.opt.sound ? 'sound' : 'mute', '声音') +
       icon('full', 'expand', '全屏') +
       icon('settings', 'tune', '设置') +
-      '</div><div class="main"><div class="logo"><h1>耀斑</h1><div class="subtitle">白厄 · 逐日　1.0.0</div></div>' +
+      '</div><div class="main"><div class="logo"><h1>耀斑 · 逐日</h1></div>' +
       btn('start', ico('blade') + ['踏入黑潮', '迎战焚风', '迎击黑潮', '选择练习'][this.mode], 'start') +
       '<div class="row selectors">' +
       btn('modes', modeNames[this.mode] + '<span>›</span>', '') +
