@@ -1,24 +1,27 @@
 // The opening glide uses the ordinary locomotion, surface and footstep simulation.
-// The player's first command takes full control even in the middle of a stride.
+// Opening movement owns the controls until the cinematic and HUD reveal finish.
 import {smooth,clamp} from './common.js';
-export const entranceDuration=2.68;
+export const entranceDuration=2.68, revealDuration=.48;
+export const entranceLocked=p=>p.entrance!=null||(p.entranceReveal!=null&&p.entranceReveal<1);
+export const entranceOpacity=p=>p.entrance!=null?0:smooth(p.entranceReveal??1);
 export function startCharge(p) {
-  p.entrance=0;
+  p.entrance=0;p.entranceReveal=0;
   p.speed=p.running=p.sprint=1;
   p.pitch=-.285;p.yaw=-.143;
 }
 export function advanceCharge(p,dt,input) {
-  if(p.entrance==null)return input;
-  if(input.x||input.z||input.fire||input.guard||p.aimRest||p.lock||p.queue||p.dash||p.attack||p.transform||p.air){
-    p.entrance=null;
-    return input;
+  if(p.entrance==null){
+    if(!entranceLocked(p))return input;
+    p.entranceReveal=clamp(p.entranceReveal+dt/revealDuration);
+    return {};
   }
+  p.inv=Math.max(p.inv,.2);
   const t=p.entrance+=dt;
   const lift=smooth((t-.19)/.96),settle=smooth((t-1.25)/1.44);
   p.pitch=-.285+.761*lift-.366*settle;
   p.yaw=-.143+.173*smooth(t/1.02)-.054*smooth((t-1.)/1.64);
   if(t>=entranceDuration)p.entrance=null;
-  return {...input,run:true,z:1};
+  return {run:true,z:1-smooth((t-2.22)/.46)};
 }
 export function headMotion(cam,p,cinema=false) {
   const t=p.entrance;
