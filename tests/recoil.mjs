@@ -13,7 +13,7 @@ for(const scenario of ['all','passive','wrong','mixed','late']){
     let n = 0, prev = 6.42, jump=0;
     while(g.clash&&n++<rate*25){
       const d=g.clash, row=rows[d.i],u=d.t/d.len;
-      if(!d.result&&!d.contact&&u>=(scenario==='late'?.629:.548)){
+      if(!d.result&&!d.contact&&u>=d.center+(scenario==='late'?.049:-.032)){
         if(scenario==='all'||scenario==='late'||scenario==='mixed'&&d.i%2===0)g.command(d.need);
         if(scenario==='wrong')g.command(d.need==='atk'?'guard':'atk');
       }
