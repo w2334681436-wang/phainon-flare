@@ -1141,7 +1141,7 @@ export class Battle {
       d.results.push(success);
       if (success) {
         d.success++;
-        if (!d.sky) a.break += precise ? 19 : 10;
+        if (!d.sky) a.break += (precise ? 19 : 10)*this.breakMultiplier;
       }
       if (d.sky) hitBeat(this, d);
       this.stop = precise ? 0.063 : success ? 0.048 : 0.043;
@@ -1335,6 +1335,7 @@ export class Battle {
       if(this.ablaze)this.emit('save',this.saved);
     }
   }
+  get breakMultiplier(){return this.ablaze?1.20:1}
   get fireAge(){return this.ablaze?Math.max(0,this.t-this.ignitedAt):0}
   get heat(){
     if(!this.ablaze||['lost','won','menu','defeat'].includes(this.state))return 0;
@@ -1353,12 +1354,10 @@ export class Battle {
         if(!a.dead && a.hp>0) this.hurt(a,a===this.boss?36:4,0,this.p,true);
       }
       if(this.state==='ending')return;
-      this.p.hp=Math.max(0,this.p.hp-1);
-      this.emit('cinder',this.p);
-      if(this.p.hp<=0){
-        if(this.mode==='drill')this.p.hp=this.p.max;
-        else this.mortal();
-        return;
+      // Self-burning stops at 20 HP, never heals a player already below it.
+      if(this.p.hp>20){
+        this.p.hp=Math.max(20,this.p.hp-1);
+        this.emit('cinder',this.p);
       }
     }
   }
@@ -1371,7 +1370,8 @@ export class Battle {
       (this.has(7) && a.hp < 0.4 * a.max ? 1.55 : 1) *
       (this.has(8) ? 1 + 0.02 * Math.min(15, p.chain) : 1) *
       (this.shadow > 0 ? 1.45 : 1);
-    const amount = passive ? n : Math.round(n * power * (this.ablaze?1.30:1) * (b && a.stun > 0 ? 1.53 : 1));
+    const baseAmount=n*power*(b && a.stun > 0 ? 1.53 : 1);
+    const amount = passive ? n : Math.round(baseAmount * (this.ablaze?1.80:1));
     const floor = b
       ? a.phase === 1
         ? Math.floor(a.max * 0.672)
@@ -1402,7 +1402,7 @@ export class Battle {
       }
     } else {
       if (!a.stun) {
-        a.break += amount * 0.035;
+        a.break += Math.round(baseAmount) * 0.035 * this.breakMultiplier;
         if (a.break >= 100 && a.hp > 0) this.shatter(a);
       }
     }
@@ -1484,7 +1484,7 @@ export class Battle {
       p.guard = false;
       if (a && a.k && !a.dead) {
         if (a === this.boss) {
-          a.break += 29;
+          a.break += 29*this.breakMultiplier;
           if (a.break >= 100) this.shatter(a);
         } else {
           a.stun = 1.26;
@@ -1590,7 +1590,7 @@ export class Battle {
           b.hit.add(a.id);
           if (a.guard > 0 && a === this.boss) {
             this.emit('deflect', a);
-            a.break += 5;
+            a.break += 5*this.breakMultiplier;
             continue;
           }
           this.hurt(a, b.damage * (this.has(9) ? 1.35 : 1), 4, p);
