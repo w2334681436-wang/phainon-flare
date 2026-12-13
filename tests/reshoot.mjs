@@ -41,6 +41,8 @@ for(const aspect of [1920/816,16/9,4/3,9/16]){
  assert(p.pitch>.37&&p.z<origin-8);go(1,{x:.4});assert(p.entrance!=null);
  g.command('atk');assert.equal(p.attack,null);assert(p.entrance!=null);
  go(220,{x:.4,fire:true});assert.equal(p.entrance,null);assert.equal(p.entranceReveal,1);
+ // Keep the independent combo scenario free from the preceding entrance test's events.
+ log.length=0;
  g.start('story');g.skip();p=g.p;
  g.mobs=[];p.inv=6;
  const target=g.add('brute',p.x,p.z-3.5);
