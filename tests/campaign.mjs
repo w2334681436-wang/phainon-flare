@@ -34,7 +34,7 @@ function route(level,perfect=false) {
       const pull = g.zones.find((x) => x.kind === 'gravity');
       if (pull) {
         p.yaw = angle(p, pull);
-        input.z = dist(p, pull) < pull.r+4.6 ? -1 : 0;
+        input.z = dist(p, pull) < pull.r+10.5 ? -1 : 0;
         input.run = true;
       } else if (enemy) {
         const d = dist(p, enemy);
