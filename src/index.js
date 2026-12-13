@@ -130,14 +130,18 @@ let ui,
   clock = 0;
 let baseW, baseH, pixelW, pixelH;
 let bossTransition = null;
+const fadeOutTime=.78, blackHold=.50, fadeInTime=.78, revealAt=fadeOutTime+blackHold;
+const bossFade=document.createElement('div');
+bossFade.id='bossFade';bossFade.setAttribute('aria-hidden','true');document.body.appendChild(bossFade);
+const transitionLocked=()=>!!bossTransition?.cut;
 const game = new Battle(event);
 // Presentation-only hook: the deterministic battle can also run without a DOM.
 game.onEntrance = () => { startCharge(game.p);clearInput();syncEntrance(); };
 game.beforeDescent = () => {
   if (bossTransition) return;
-  bossTransition = {age:0, cut:false};
-  clearInput();
-  music.restSong(.72);
+  bossTransition = {age:0, cut:false, started:false};
+  // Do not release movement, camera, attack or touch during the fade-out.
+  music.restSong(fadeOutTime);
 };
 const opening = new Opening(
   () => {
@@ -162,7 +166,9 @@ function event(type, object) {
   }
   if (type === 'clear') {
     opening.close();
-    if (!bossTransition?.cut || game.state === 'menu') bossTransition = null;
+    if (!bossTransition?.cut || game.state === 'menu') {
+      bossTransition = null;game.transitionLock=false;bossFade.style.opacity='0';
+    }
     music.rewind();
   }
   if(type==='bank'){
@@ -364,7 +370,7 @@ function resize() {
   needsStill = true;
 }
 function look(dx, dy) {
-  if (ui.rite || ui.page !== 'play' || !game.active || entranceLocked(game.p) || bossTransition || game.fall || game.clash?.sky) return;
+  if (ui.rite || ui.page !== 'play' || !game.active || entranceLocked(game.p) || transitionLocked() || game.fall || game.clash?.sky) return;
   let p = game.p;
   if (p.lock) return;
   if(Math.abs(dx)+Math.abs(dy)>2) p.aimRest=.24;
@@ -455,7 +461,7 @@ function controls() {
       }
       return;
     }
-    if (ui.page==='play' && (entranceLocked(game.p)||bossTransition)) { e.preventDefault();return; }
+    if (ui.page==='play' && (entranceLocked(game.p)||transitionLocked())) { e.preventDefault();return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (ui.page === 'photo') {
       e.preventDefault();
@@ -507,7 +513,7 @@ function controls() {
   window.addEventListener('keyup', (e) => keys.delete(e.code));
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
-    if (ui.rite || ui.page !== 'play' || entranceLocked(game.p) || bossTransition) return;
+    if (ui.rite || ui.page !== 'play' || entranceLocked(game.p) || transitionLocked()) return;
     e.preventDefault();
     if (e.pointerType === 'touch' || e.pointerType === 'pen' || (opt.touch && e.button===0)) {
       if(e.pointerType!=='mouse'&&locked){
@@ -581,7 +587,7 @@ function controls() {
   window.addEventListener('pointerup', up);
   canvas.addEventListener('lostpointercapture', up);
   window.addEventListener('mousedown', (e) => {
-    if (ui.rite || opt.touch || e.sourceCapabilities?.firesTouchEvents || ui.page !== 'play' || !locked || entranceLocked(game.p) || bossTransition) return;
+    if (ui.rite || opt.touch || e.sourceCapabilities?.firesTouchEvents || ui.page !== 'play' || !locked || entranceLocked(game.p) || transitionLocked()) return;
     if (e.button === 0 && !mouse) {
       mouse = true;
       game.command('atk');
@@ -637,17 +643,21 @@ function update(dt) {
   if (bossTransition) {
     const cut = bossTransition;
     cut.age += dt;
-    if (!cut.cut && cut.age >= .78) {
-      cut.cut = true;
-      clearInput();
-      game.descent(); // reset the score and replace the arena only at full black
+    if (!cut.cut && cut.age >= fadeOutTime) {
+      // A fully opaque frame is rendered before we switch arenas.
+      cut.age=fadeOutTime;cut.cut=true;game.transitionLock=true;
+      clearInput();music.rewind();
     }
-    if (cut.age >= 1.76) {
-      bossTransition = null;
-      clearInput();
+    if(cut.cut && !cut.started){
+      if(cut.age<revealAt)return 0;
+      // Start the existing descent animation together with the first reveal frame.
+      cut.started=true;game.descent();
+      dt=Math.min(dt,Math.max(0,cut.age-revealAt));
     }
-    // Hold the simulation until the reveal finishes, including the descent countdown.
-    return 0;
+    if (cut.age >= revealAt+fadeInTime) {
+      bossTransition=null;game.transitionLock=false;clearInput();
+    }
+    // Before full black and throughout reveal, the simulation keeps running.
   }
   const p = game.p;
   if (menu) {
@@ -672,7 +682,6 @@ function update(dt) {
     let step = Math.min(remaining, 1 / 90);
     remaining -= step;
     total += game.step(step, inputFrame);
-    if (bossTransition) break;
   }
   if (ui.page === 'archive') posePreview(game, ui, camera.aspect, dt);
   clock += dt;
@@ -854,18 +863,8 @@ function draw(dt, ds) {
   );
   hud.draw(game, camera, visual, opt, stick, dt, fps, !locked, photo?.on);
   syncEntrance();
-  if (bossTransition) {
-    const t = bossTransition.age;
-    const opacity = smooth(t/.78) * (1-smooth((t-.98)/.78));
-    const c = hud.ctx;
-    c.save();
-    c.setTransform(1,0,0,1,0,0);
-    c.globalCompositeOperation = 'source-over';
-    c.globalAlpha = opacity;
-    c.fillStyle = '#000';
-    c.fillRect(0,0,canvas.width,canvas.height);
-    c.restore();
-  }
+  const t=bossTransition?.age??0;
+  bossFade.style.opacity=String(bossTransition?smooth(t/fadeOutTime)*(1-smooth((t-revealAt)/fadeInTime)):0);
 }
 function frame(now) {
   if (game.state === 'menu' && ui.page !== 'archive') {
@@ -906,7 +905,7 @@ function frame(now) {
         }
       }
     }
-    if (!bossTransition || bossTransition.age >= .98) music.step(game, ui.page === 'play');
+    if (!bossTransition || bossTransition.started) music.step(game, ui.page === 'play');
   } else if (ui.page === 'boon' && !document.hidden) {
     music.step(game, true, true);
   }
