@@ -53,7 +53,7 @@ const ready=(burn=false,which=0,all=true)=>{
   g.skip();
   for(let j=0;j<3600&&(g.clash||g.fall);j++){
     const c=g.clash;
-    if(c&&!c.result&&c.t>=.55*c.len)act(c.need);
+    if(c&&!c.result&&c.t>=(c.center-.03)*c.len)act(c.need);
     g.step(1/120,{});
   }
   if(g.mode!=='duel'||g.lesson||g.state!=='boss'||g.clash||g.fall) throw Error('arena');
