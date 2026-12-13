@@ -38,8 +38,9 @@ for(const aspect of [1920/816,16/9,4/3,9/16]){
  const go=(n,ctrl={})=>{for(let i=0;i<n;i++){g.step(dt,ctrl);draw();wall++}};
  g.start('story');g.skip();
  let p=g.p;const origin=p.z;startCharge(p);go(92);
- assert(p.pitch>.37&&p.z<origin-8);go(1,{x:.4});assert.equal(p.entrance,null);
- startCharge(p);g.command('atk');assert.equal(p.entrance,null);
+ assert(p.pitch>.37&&p.z<origin-8);go(1,{x:.4});assert(p.entrance!=null);
+ g.command('atk');assert.equal(p.attack,null);assert(p.entrance!=null);
+ go(220,{x:.4,fire:true});assert.equal(p.entrance,null);assert.equal(p.entranceReveal,1);
  g.start('story');g.skip();p=g.p;
  g.mobs=[];p.inv=6;
  const target=g.add('brute',p.x,p.z-3.5);
@@ -54,7 +55,7 @@ for(const aspect of [1920/816,16/9,4/3,9/16]){
  assert.equal(g.mode,'duel');assert.equal(g.lesson,null);
  const play=(input={})=>{
    let d=g.clash;
-   if(d&&!d.result&&d.t>=.55*d.len)g.command(d.need);
+   if(d&&!d.result&&d.t>=(d.center-.03)*d.len)g.command(d.need);
    go(1,input);
  };
  for(let n=0;(g.clash||g.fall)&&n<3800;n++)play();
