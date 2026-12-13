@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { Battle } from '../src/game.js';
 import { dist,arena,angle,seed } from '../src/common.js';
-import { escapeDirection,blastRange,braceDuration,brace } from '../src/break.js';
+import { escapeDirection,blastRange,pullFalloff,attract,braceDuration,brace } from '../src/break.js';
 import { volume } from '../src/hands.js';
 import { sovereign,poseBlade } from '../src/poise.js';
 import { surfaceAt } from '../src/impact.js';
@@ -16,15 +16,16 @@ function load(level=1,d=7){
   p.lock=null;p.yaw=0;p.inv=0;
   g.step(1/90);
   assert.equal(a.move,'eclipse');
-  assert.equal(g.zones[0].r,16);
+  assert.equal(g.zones[0].r,blastRange);
   return {a,g,p,events};
 }
 let total=0;
 for(const frame of [30,60,90,144])for(const difficulty of [0,1,2]){
  for(const strategy of ['wait','run','pullback','break','sidestep','guard','wall','outside','edgeIn','edgeOut','late']){
-  const {g,a,p,events}=load(difficulty,strategy==='pullback'?16.59:strategy==='outside'?24.1:7);
+  const d=strategy==='pullback'?blastRange+.59:strategy==='outside'?blastRange+pullFalloff+1.1:strategy==='run'?11:7;
+   const {g,a,p,events}=load(difficulty,d);
   const q=g.zones[0];
-  if(strategy==='wall'){a.z=arena-6;p.z=arena-.38}
+  if(strategy==='wall'){a.z=arena-(blastRange-3);p.z=arena-.38}
   let clock=0;
   while(a.wind>0&&clock<4.1){
     if(strategy==='break'&&clock>1.15){g.shatter(a);break}
@@ -54,7 +55,14 @@ for(const frame of [30,60,90,144])for(const difficulty of [0,1,2]){
   total++;
  }
 }
-console.log('PASS gravity and single discharge',total,'cases incl. 15.99 / 16.01, wall, interrupt, late, holding guard');
+console.log('PASS gravity and single discharge',total,'cases incl. blast boundary, wall, interrupt, late, holding guard');
+// Stronger suction throughout the inner zone, a wider falloff, and no force beyond it.
+for (const [radius,shouldPull] of [[10,true],[25,true],[30,false],[31,false]]) {
+  const q={x:0,z:0,r:blastRange,dur:4,life:2},p={x:radius,z:0,dash:0};
+  attract(q,p,.1,1);
+  assert.equal(p.x<radius,shouldPull);
+  if(radius===10)assert(radius-p.x>(3.35+2.88*.5**1.56)*.1);
+}
 for(const outcome of ['win','lose','exit']){
  const {g,a,p,events}=load();
  assert(g.blockStart(a));g.releaseClash(outcome);g.stop=g.slow=0;
