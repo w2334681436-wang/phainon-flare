@@ -806,8 +806,8 @@ export class Hud {
           guard = beat.need === 'guard',
           lit = guard ? '#92e6ff' : '#ffd073';
         const span = Math.min(124 * u, w * 0.294),
-          low = 0.58 - beat.window / beat.len,
-          high = 0.58 + (0.63 * beat.window) / beat.len;
+          low = beat.center - beat.window / beat.len,
+          high = beat.center + (0.63 * beat.window) / beat.len;
         const mid = X - span,
           ok = m >= low && m <= high,
           col = beat.result ? (beat.won ? '#fff3ab' : '#ff7b67') : lit;
@@ -824,7 +824,7 @@ export class Hud {
         txt(msg, X, yp - 5 * u, 20 * u, col, 'center', ser, 700);
         rect(mid, yp + 14 * u, 2 * span, 3 * u, '#fff8df69');
         rect(mid + low * 2 * span, yp + 10 * u, (high - low) * 2 * span, 11 * u, lit);
-        rect(mid + 0.58 * 2 * span - 1, yp + 7 * u, 2, 17 * u, W);
+        rect(mid + beat.center * 2 * span - 1, yp + 7 * u, 2, 17 * u, W);
         const x = mid + m * 2 * span;
         diamond(x, yp + 15 * u, 9 * u, '#100e1b', true);
         diamond(x, yp + 15 * u, 7 * u, ok ? W : col, true);
@@ -1013,7 +1013,7 @@ export class Hud {
           : (id === 'guard' && p.guard) || (id === 'atk' && p.attack));
       if (g.clash && id === g.clash.need) {
         const beat = g.clash,
-          live = beat.t > beat.len * 0.58 - beat.window && !beat.contact;
+          live = beat.t >= beat.len*beat.center-beat.window && beat.t <= beat.len*beat.center+.63*beat.window && !beat.contact;
         circle(x, y, r * (live ? 1.12 : 1.27), id === 'guard' ? '#8fecff' : G, live ? 4 * u : 1.3 * u);
         cool = 0;
       }
