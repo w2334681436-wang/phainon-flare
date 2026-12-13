@@ -149,7 +149,7 @@ export function hitBeat(g, d) {
       : 230
     : Math.round([6, 9, 11][g.difficulty] * (g.has(4) ? 0.88 : 1));
   if (d.won) {
-    if(g.ablaze)loss=Math.round(loss*1.30);
+    if(g.ablaze)loss=Math.round(loss*1.80);
     a.hp -= loss;
     g.total += loss;
     a.hit = 0.13;
@@ -240,7 +240,7 @@ export function touchdown(g, dt) {
   p.air = p.glide = p.vy = 0;
   a.airborne = a.crash = a.strike = 0;
   a.bracePin=null;
-  a.break = w > 0 ? 44 : 0;
+  a.break = w > 0 ? 44*g.breakMultiplier : 0;
   a.cd = w > 0 ? 2.11 : 1.21;
   a.clashCD = 3.9;
   a.y = base;
