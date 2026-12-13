@@ -59,8 +59,8 @@ for (const choice of ['fire', 'guard', 'idle', 'dash', 'wrong', 'timed', 'mash',
   if (choice === 'dash') frame(74);
   for (let j = 0; j < 490 && g.clash; j++) {
     let b = g.clash;
-    if (choice === 'timed' && b.t > b.len * 0.54 && !b.result) g.command(b.need);
-    if (choice === 'wrong' && b.t > b.len * 0.54 && !b.result)
+    if (choice === 'timed' && b.t > b.len * (b.center-.04) && !b.result) g.command(b.need);
+    if (choice === 'wrong' && b.t > b.len * (b.center-.04) && !b.result)
       g.command(b.need === 'guard' ? 'atk' : 'guard');
     if (choice === 'mash') g.command(b.need);
     if (choice === 'late' && b.t > b.len * 0.92) g.command(b.need);
