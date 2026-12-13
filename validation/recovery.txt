@@ -1,0 +1,3 @@
+log THREE.WebGLRenderer: Context Lost.
+On interruption ['pause', 2, False]
+Restart ['wave', 1, 76]

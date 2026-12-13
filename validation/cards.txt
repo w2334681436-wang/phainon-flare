@@ -1,0 +1,9 @@
+1240 695 []
+844 390 []
+568 320 []
+360 780 []
+320 568 []
+768 1024 []
+640 640 []
+960 600 []
+single-slot redraw / choosing #10 / exactly two metallic card sounds passed

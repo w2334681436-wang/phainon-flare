@@ -1,0 +1,9 @@
+1008 clashes 0
+1008 eclipse
+errors []
+800 clashes 0
+800 eclipse
+errors []
+390 clashes 0
+390 eclipse
+errors []

@@ -1,0 +1,5 @@
+['intro', 'play', 0, 0.521337, 1920, None, False, 9, False]
+['wave', 'play', 0, 3.153079, 1920, 213.69160997732428, True, 411, True]
+Paused cursor / peak 1.9791383219954661 0
+Battle pause, source parked after fade [True, True, 0.4400000000000004, 1.9791383219954657]
+['wave', 'play', 0, 23.258, 1920, 213.69160997732428, True, 411, True] []

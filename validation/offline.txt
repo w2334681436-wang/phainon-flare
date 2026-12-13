@@ -1,0 +1,8 @@
+Offline True ready undefined
+reload 1
+SAVE {'wave': 0, 'kills': 0, 'total': 0, 'parries': 0, 'evades': 0, 'clashes': 0, 'difficulty': 1, 'elapsed': 0, 'mode': 'story', 'boons': [], 'perfectMode': False, 'ablaze': False, 'revived': False, 'best': 0, 'energy': 0, 'ruin': 0, 'god': 0}
+errors [] requests ['file:///game', 'blob:null/local', 'blob:null/local', 'blob:null/local', 'blob:null/local', 'file:///game', 'blob:null/local', 'blob:null/local']
+Offline False ready undefined
+reload 1
+SAVE {'wave': 0, 'kills': 0, 'total': 0, 'parries': 0, 'evades': 0, 'clashes': 0, 'difficulty': 1, 'elapsed': 0, 'mode': 'story', 'boons': [], 'perfectMode': False, 'ablaze': False, 'revived': False, 'best': 0, 'energy': 0, 'ruin': 0, 'god': 0}
+errors [] requests ['file:///game', 'blob:null/local', 'blob:null/local', 'blob:null/local', 'file:///game', 'blob:null/local', 'blob:null/local']

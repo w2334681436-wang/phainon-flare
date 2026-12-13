@@ -1,0 +1,3 @@
+hover [10, 1, 199, 0, None, 'boss', 0] []
+battle [10, 1, 199, 0, None, 'wave', 0] []
+rain [10, 1, 198, 0, None, 'boss', 0] []

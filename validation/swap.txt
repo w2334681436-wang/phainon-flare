@@ -1,0 +1,3 @@
+captured [False, 'play', True]
+touch [True, 'pause', False, False] []
+PASS touch pause from pointer lock, resume and keyboard movement

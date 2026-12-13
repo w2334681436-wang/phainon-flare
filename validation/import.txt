@@ -1,0 +1,8 @@
+Rejected: 请选择比当前版本更新的离线网页
+Rejected: 请选择比当前版本更新的离线网页
+Rejected: 请选择逐日 2.3 系列以后的完整离线网页
+Rejected: 内容校验不通过，请重新下载
+Rejected: 内容校验不通过，请重新下载
+Rejected: 请选择逐日 2.3 系列以后的完整离线网页
+Rejected: 请选择完整的离线网页
+PASS byte validation, newer portable content, version, length, checksum, product and downgrade guards

@@ -1,0 +1,4 @@
+PASS 23000 cn.phainon.flare.solar same cert / v2 & v3
+PASS 23001 cn.phainon.flare.solar same cert / v2 & v3
+PASS both songs, no edits to the uploaded title track
+No device install claimed.

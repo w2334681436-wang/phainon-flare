@@ -1,0 +1,6 @@
+/publish export-ignore
+/publish/** -text
+*.mp3 -text
+*.webm -text
+*.png -text
+*.jpg -text

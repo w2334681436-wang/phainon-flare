@@ -1,0 +1,5 @@
+Audio {'curve': [0.61, 0.3457, 0, 0.2025, 0.61, 0.61], 'cursor': 1.7701587301587303, 'frozen': 1.7701587301587307, 'calls': [['stone2', -0.143], ['stone1', 0.143], ['stone5', -0.143], ['stone1', 0.143], ['stone4', -0.143], ['stone1', 0.143], ['stone0', -0.143], ['stone1', 0.143], ['stone2', -0.143], ['stone0', 0.143], ['stone6', 0], ['stone7', 0], ['stone2', 0]]}
+0 [0, 0, 0, 0]
+270 [0.705131, 0.766115, 0.529663, 0.0730046]
+860 [1, 1, 1, 1]
+PASS gain, suspend/resume, steps, slider, stagger, reroll, saved ninth and tenth cast

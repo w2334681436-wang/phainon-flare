@@ -1,0 +1,11 @@
+intro ['intro', 'play', 200, 0, None, False]
+multi {'x': 0, 'z': 1, 'run': False, 'fire': True, 'guard': False} ['wave', 'play', 200, 0, 'b', False]
+touch ['wave', 'play', 192.02, 3, None, False] [2.916666666666676, 6.044444444444451, 9.277777777777716]
+pause ['wave', 'pause', 192.02, 3, None, False]
+duel ['boss', 'play', 200, 0, None, False] 19.87777777777776
+Samples decoded 27
+intro ['intro', 'play', 200, 0, None, False]
+pc ['wave', 'play', 192.02, 3, None, True] [2.70000000000001, 5.861111111111119, 9.094444444444374]
+pause ['wave', 'pause', 192.02, 3, None, False]
+duel ['boss', 'play', 200, 0, None, True] 19.87777777777776
+Samples decoded 27

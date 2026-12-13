@@ -1,0 +1,12 @@
+PASS signed APK checksum
+PASS standalone HTML checksum
+PASS rebuilt HTML
+PASS APK entry CRCs
+PASS APK entry list and signature metadata
+PASS embedded game
+PASS DEX magic
+PASS AndroidManifest.xml
+PASS res/drawable/icon.xml
+PASS resources.arsc
+PASS assets/index.html
+PASS classes.dex

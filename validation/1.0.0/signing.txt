@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Flare Solar
+Signer #1 certificate SHA-256 digest: 0725222cfac90d372262055ad4891703b75b3d1276e4be107a8507216f9dc318
+Signer #1 certificate SHA-1 digest: 05a9f2474a38242d44f8d8b3eff44c56cf881870
+Signer #1 certificate MD5 digest: 81a44b85c58f05fbabc394f71c537c3e
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: d7c07b93a3ef01c86b855749d75227dceacdb4689f8fbd8c0655149725e3c2ca
+Signer #1 public key SHA-1 digest: 1f368354f0c5455c52d553a0123edd23eed0626d
+Signer #1 public key MD5 digest: 917742a74fae4f719757a90cb9b28ba1

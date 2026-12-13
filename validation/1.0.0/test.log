@@ -1,0 +1,197 @@
+
+> phainon-flare@1.0.0 test
+> node tests/solar.mjs && node tests/dexterity.mjs && node tests/gravity.mjs && node tests/perfect.mjs && node tests/recoil.mjs && node tests/ascent.mjs && node tests/coda.mjs && node tests/sim.mjs && node tests/duel.mjs && node tests/duration.mjs && node tests/mesh.mjs && node tests/impact.mjs && node tests/campaign.mjs && node tests/reshoot.mjs && node tests/cues.mjs
+
+PASS 10 accepted ultimates across modes, invalid input ignored, normal + divine heat, saves, kills, 4:1 burn, 30% hit scaling, resurrection & loss
+PASS drill isolation, 36:1 burn, clash suspension, phase gate, simultaneous finish
+PASS no keyboard attraction, close steering on touch, per-input lock, manual override
+PASS 257 poses / 15 bones, handedness, constant lengths, bend direction, finger contact and smoothness
+Max pivot drift 5.721958498152797e-17 m. Largest step 1.7171113368929598 mm. Minimum centreline distance 24.551041720562534 mm. At grip 30.36781503704311 mm.
+PASS gravity and single discharge 132 cases incl. 15.99 / 16.01, wall, interrupt, late, holding guard
+PASS only ground win leads to recoil, lowering, 153% vulnerability, hold, recovery, no duplicate landing
+PASS world-space blade pin at five angles, shaft bore and all four wrap contacts
+PASS 4 modes x 3 difficulties, 12 boons at start, saved mode wins over menu choice
+PASS guard/dodge actual trigger only, same-window hits once, 12 cap, normal block, back, boss counter, divine, transform
+PASS: 60 flight sequences, 720 impacts, 30/60/90/144 Hz, idle hold, wrong, alternating, early & late hits.
+Contact and rebound, world units: 4.36 4.39 10.04 14.23
+PASS all five terrain levels have 240 identical boundary vertices and full, upward coverage
+PASS 48 aerial trials at 30/90 Hz, per-beat damage, held controls, skip, life and 4/5/7/8 thresholds
+PASS 240 independent deals, 720 single-slot redraws, twelve names, one resurrection and transformation healing
+PASS dash stops behind wall, no timer transition, all five seams and two selections preserve position and camera
+PASS all twelve blessings, timed exchanges at 90 Hz 10.378 s in sky, 2.522 s on ground
+PASS 32 defeat shots: two forms, story / boss, skip / full, time and impacts, retry
+PASS victory events once, in order, at 30/60/90/144 Hz and on skip
+PASS hold 12 contact holds and decays
+PASS good 12 contact holds and decays
+PASS perfect 12 contact holds and decays
+Enemies 205 [ 28, 34, 40, 47, 56 ]
+{
+  mode: 'story',
+  difficulty: 1,
+  retries: 0,
+  state: 'won',
+  elapsed: 122,
+  hp: 193,
+  kills: 206,
+  moves: [ 'bolts', 'warp', 'cleave', 'eclipse', 'warp' ],
+  turns: [
+    [ 'intro', 0 ],   [ 'wave', 0 ],
+    [ 'breath', 16 ], [ 'wave', 18 ],
+    [ 'breath', 32 ], [ 'boon', 36 ],
+    [ 'wave', 36 ],   [ 'breath', 46 ],
+    [ 'wave', 48 ],   [ 'breath', 58 ],
+    [ 'boon', 61 ],   [ 'wave', 61 ],
+    [ 'breath', 85 ], [ 'descent', 87 ],
+    [ 'boss', 87 ],   [ 'ending', 123 ],
+    [ 'won', 123 ]
+  ]
+}
+{
+  mode: 'duel',
+  difficulty: 0,
+  retries: 0,
+  state: 'won',
+  elapsed: 32,
+  hp: 187,
+  kills: 1,
+  moves: [ 'bolts', 'warp', 'cleave', 'eclipse' ],
+  turns: ''
+}
+{
+  mode: 'story',
+  difficulty: 2,
+  retries: 3,
+  state: 'lost',
+  elapsed: 165,
+  hp: 0,
+  kills: 205,
+  moves: [
+    'bolts',    'warp',     'cleave',  'eclipse',
+    'judgment', 'drop',     'bolts',   'lunge',
+    'bells',    'sweep',    'eclipse', 'warp',
+    'bolts',    'bolts',    'warp',    'cleave',
+    'eclipse',  'judgment', 'drop',    'bolts',
+    'lunge',    'bells',    'sweep',   'eclipse',
+    'bolts',    'warp',     'cleave',  'eclipse',
+    'judgment', 'drop',     'bolts',   'lunge',
+    'bells',    'sweep',    'eclipse', 'warp',
+    'bolts'
+  ],
+  turns: ''
+}
+All checks passed.
+Ridge spawns, 3-beat clashes, run, jump, glide, golden waves, meteors, counters, final stroke and drop passed.
+12 Q/E/F casts + cooldown spam, 35% heal once, 25s trait, save/load OK
+Time budget 20.000s, automatic finisher once, hover sprint without footfalls, attack starts 40
+Time budget 20.000s, automatic finisher once, hover sprint without footfalls, attack starts 1
+hound 6 26384
+guard 10 37382
+fly 4 21072
+spider 10 27716
+mage 15 31384
+brute 10 40864
+boss 28 231388
+Phainon right 132368
+Phainon left 106204
+Phainon release 90448
+Phainon sword 20652
+Khaslana right 132392
+Khaslana left 112308
+Khaslana release 90504
+Khaslana sword 23504
+sdf voxels 1259712
+PASS surface interpolation | 2500 points across both triangles
+PASS intercepted by ridge instead of landing beyond it | 30, 50, 90 and 144 Hz
+PASS full and partial salvos, rough ground, spread, fragment bounces and settling {
+  impacts: 7680,
+  stopped: 7680,
+  furthest: 53.99282074347139,
+  lastSeconds: 3.7379999999999995
+}
+PASS between fronts | all 64 impacts before next wave, frozen timer and no recasts
+{
+  level: 0,
+  perfect: false,
+  offered: 2,
+  state: 'won',
+  retry: 0,
+  forms: 2,
+  events: 2,
+  finish: 1,
+  kills: 206,
+  remainingHP: 190
+}
+{
+  level: 1,
+  perfect: false,
+  offered: 2,
+  state: 'won',
+  retry: 0,
+  forms: 3,
+  events: 4,
+  finish: 1,
+  kills: 206,
+  remainingHP: 221
+}
+{
+  level: 2,
+  perfect: false,
+  offered: 2,
+  state: 'won',
+  retry: 0,
+  forms: 3,
+  events: 5,
+  finish: 1,
+  kills: 206,
+  remainingHP: 85
+}
+{
+  level: 0,
+  perfect: true,
+  offered: 0,
+  state: 'won',
+  retry: 0,
+  forms: 2,
+  events: 2,
+  finish: 1,
+  kills: 206,
+  remainingHP: 260
+}
+{
+  level: 1,
+  perfect: true,
+  offered: 0,
+  state: 'won',
+  retry: 0,
+  forms: 2,
+  events: 2,
+  finish: 1,
+  kills: 206,
+  remainingHP: 260
+}
+{
+  level: 2,
+  perfect: true,
+  offered: 0,
+  state: 'won',
+  retry: 0,
+  forms: 2,
+  events: 2,
+  finish: 1,
+  kills: 206,
+  remainingHP: 260
+}
+Pass 2.353 lateral travel 3.823 volley pulses 2 combo ticks 104/125/153/185/222
+Pass 1.778 lateral travel 3.823 volley pulses 2 combo ticks 104/125/153/185/222
+Pass 1.333 lateral travel 3.823 volley pulses 2 combo ticks 104/125/153/185/222
+Pass 0.563 lateral travel 3.823 volley pulses 2 combo ticks 104/125/153/185/222
+Grip frames 18900 elbow extent -0.7645307817144102 -0.21888197190982442 minimum vertical separation 0.02493946328675345
+spear 16890 16739 travel 6.427 14/dash 18/perfect 18/bossArc_drop 24/arc_q
+crossed 20480 19360 travel 6.570 10/cross 24/cross 39/cross 54/cross
+blink 16890 16890 travel 6.655 12/cross 12/bossArc_warp
+pulse 12138 11923 travel 1.516 5/bossArc_bolts 16/counter 38/ascend
+rushgod 12138 11321 travel 1.717 3/arc_a 3/bossArc_bolts 11/dash 13/perfect 17/arc_rush
+horizon 11321 11134 travel 0.317 1/dash 10/dash 18/arc_q 18/bossArc_eclipse 18/eclipse
+blaze 9886 9483 travel 14.805 8/dash 10/bossArc_lunge 18/arc_a 21/sidestep 24/arc_b
+rend 1024 0 travel 0.002 19/win 19/arc_end
+sunset 0 0 travel 1.985 10/sever 22/supernova

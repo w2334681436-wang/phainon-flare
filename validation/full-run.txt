@@ -1,0 +1,3 @@
+cold story (True, 12) undefined
+resume retained 12, no animation replay or second award
+new regular story (False, 0)  requests ['file:', 'blob:', 'file:', 'blob:'] errors []

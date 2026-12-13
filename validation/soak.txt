@@ -1,0 +1,25 @@
+progress 0 180 sim. seconds
+progress 80 10006 sim. seconds
+progress 160 19661 sim. seconds
+{
+  simulationHours: 8.000001675836904,
+  steps: 3405883,
+  runs: 235,
+  won: 10,
+  down: 151,
+  casts: 761,
+  maxUnits: 45,
+  clashes: 45,
+  jumps: 4462,
+  skills: {
+    bolts: 332,
+    warp: 410,
+    sweep: 331,
+    drop: 261,
+    cleave: 169,
+    eclipse: 156,
+    judgment: 173,
+    lunge: 206,
+    bells: 165
+  }
+}

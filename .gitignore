@@ -1,0 +1,11 @@
+node_modules/
+out/
+Flare.html
+test.html
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env*
+__pycache__/

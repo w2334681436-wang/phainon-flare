@@ -1,0 +1,19 @@
+['auto', True, True, 'settings']
+['keyboard', False, False, 'settings']
+['keyboard', False, False, 'settings']
+['touch', True, True, 'settings']
+['touch', True, True, 'settings']
+['touch', True, True, 'settings']
+storage before touch
+storage after touch
+['touch', True, True, 'menu']
+['auto', True, True, 'settings']
+['auto', False, False, 'play']
+['auto', True, True, 'play']
+['auto', False, False, 'play']
+['auto', False, False, 'play']
+['auto', True, True, 'play']
+['auto', False, False, 'play']
+['keyboard', False, False, 'play']
+['touch', True, True, 'play']
+PASS mixed touchscreen + keyboard + mouse on one page, auto/forced/reload, stale keys cleared

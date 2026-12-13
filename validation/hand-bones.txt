@@ -1,0 +1,2 @@
+PASS 257 poses / 15 bones, handedness, constant lengths, bend direction, finger contact and smoothness
+Max pivot drift 5.721958498152797e-17 m. Largest step 1.7171113368929598 mm. Minimum centreline distance 24.551041720562534 mm. At grip 30.36781503704311 mm.

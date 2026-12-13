@@ -1,0 +1,8 @@
+Touch Lobby [200.427875, True, 1, 1.474667, 0.002812197431921959, 0.42480000853538513, [[0.258, 0.6944762468338013, 0.4793021082878113, 0.014747731387615204]]]
+unmute 7 4.453333 5.125333
+Clicks before combat 9 battle music 1
+PASS exact clicks, two transients, sliders silent, menu continuity, mute, background, battle separation and return [0.239, 0.247, 0.251, 0.258, 0.275]
+Keyboard Lobby [200.427875, True, 1, 1.533333, 0.002817213535308838, 0.42480000853538513, [[0.258, 0.6944762468338013, 0.4793021082878113, 0.014747731387615204]]]
+unmute 7 5.413333 6.082555
+Clicks before combat 9 battle music 1
+PASS exact clicks, two transients, sliders silent, menu continuity, mute, background, battle separation and return [0.239, 0.247, 0.251, 0.258, 0.275]

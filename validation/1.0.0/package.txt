@@ -1,0 +1,1 @@
+package: name='cn.phainon.flare.solar' versionCode='24001' versionName='1.0.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
