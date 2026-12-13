@@ -178,6 +178,7 @@ export function wildfire(scene){
     if(k==='hit'||k==='meteor'||k==='kill'||k==='counter'||k==='crossWon'){
       const a=d.a||d;
       if(!Number.isFinite(a?.x))return;
+      if(a===g.boss&&(g.state==='descent'||a.airborne>.01||a.y-surfaceAt(a.x,a.z)>1.6))return;
       const big=k==='meteor'?(a.prime?3.4:1.67):k==='hit'?.74:1.33;
       if(scars.length>=96)scars.shift();
       scars.push({x:a.x,y:a.y+(k==='hit'?(a.type==='boss'?2.8:.88):0),z:a.z,t:g.t,r:big});
@@ -218,6 +219,7 @@ export function wildfire(scene){
     for(const a of g.mobs){
       if(a.dead||Math.hypot(a.x-p.x,a.z-p.z)>55)continue;
       const boss=a===g.boss,r=a.k.r*(boss?.8:.94);
+      if(boss&&(g.state==='descent'||a.airborne>.01||a.y-surfaceAt(a.x,a.z)>1.6))continue;
       for(let i=0;i<(boss?17:4);i++){
         let s=i*2.4+a.id*.427;
         const x=a.x+r*Math.sin(s)*.8,z=a.z+r*Math.cos(s)*.78;
