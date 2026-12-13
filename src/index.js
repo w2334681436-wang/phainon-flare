@@ -863,8 +863,8 @@ function draw(dt, ds) {
   );
   hud.draw(game, camera, visual, opt, stick, dt, fps, !locked, photo?.on);
   syncEntrance();
-  const t=bossTransition?.age??0;
-  bossFade.style.opacity=String(bossTransition?smooth(t/fadeOutTime)*(1-smooth((t-revealAt)/fadeInTime)):0);
+  const fadeAge=bossTransition?.age??0;
+  bossFade.style.opacity=String(bossTransition?smooth(fadeAge/fadeOutTime)*(1-smooth((fadeAge-revealAt)/fadeInTime)):0);
 }
 function frame(now) {
   if (game.state === 'menu' && ui.page !== 'archive') {
