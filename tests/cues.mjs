@@ -24,7 +24,7 @@ Object.assign(scenes, {
     let ds=0;
     for(let j=0;j<1800;j++){
       const d=g.clash;if(!d||d.i+d.t/d.len>=m)break;
-      if(d.t>=.546*d.len&&!d.result)act(d.need);
+      if(d.t>=(d.center-.034)*d.len&&!d.result)act(d.need);
       ds+=g.step(1/132)
     }
     return ds
@@ -73,7 +73,7 @@ function advance(till,rule=()=>({}),limit=4800){
   try{
     while(!till(B(),P(),dist(),i/90)){
       const d=g.clash;
-      if(d&&!d.result&&d.t>=.548*d.len)act(d.need);
+      if(d&&!d.result&&d.t>=(d.center-.032)*d.len)act(d.need);
       const keys=rule(B(),P(),dist(),i/90);
       g.step(1/90,keys);
       if(++i>limit||!['boss','ending'].includes(g.state))throw Error("missed cue "+g.state+' '+[B().hp,B().phase,B().move,B().turn,P().hp]);
