@@ -707,7 +707,7 @@ export class Hud {
         const flash=.5+.5*Math.cos(Math.PI*2*g.burnTick);
         c.shadowColor='#ff5600';c.shadowBlur=8;
         rect(bx,by+4*u,ww*ratio,1.5*u,'#ff7c40');
-        txt('焚世  +30%',x,y,phone?10.8*u:13*u,flash>.58?'#ffe291':'#ff9861',align,sans,700);
+        txt('焚世  +80%',x,y,phone?10.8*u:13*u,flash>.58?'#ffe291':'#ff9861',align,sans,700);
       }else if(!phone||!b){
         txt('终结技  '+g.embers+'/10',x,y,phone?10.4*u:12*u,g.embers===9?'#ff984e':G,align,sans,600);
       }else{
