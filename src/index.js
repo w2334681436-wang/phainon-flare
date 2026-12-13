@@ -129,14 +129,22 @@ let ui,
   perf = 1,
   clock = 0;
 let baseW, baseH, pixelW, pixelH;
+let bossTransition = null;
 const game = new Battle(event);
+// Presentation-only hook: the deterministic battle can also run without a DOM.
+game.onEntrance = () => { if (opt.motion) startCharge(game.p); };
+game.beforeDescent = () => {
+  if (bossTransition) return;
+  bossTransition = {age:0, cut:false};
+  clearInput();
+  music.restSong(.72);
+};
 const opening = new Opening(
-  (completed) => {
+  () => {
     if (game.state !== 'intro') return;
     clearInput();
     music.set(opt.sound);
     game.skip();
-    if(completed && opt.motion) startCharge(game.p);
     last = 0;
     if (ui.page === 'play') {
       draw(0, 0);
@@ -154,6 +162,7 @@ function event(type, object) {
   }
   if (type === 'clear') {
     opening.close();
+    if (!bossTransition?.cut || game.state === 'menu') bossTransition = null;
     music.rewind();
   }
   if(type==='bank'){
@@ -171,6 +180,7 @@ function event(type, object) {
   if (type === 'state') {
     if (object.state !== 'intro' && opening.active && !opening.phase) opening.close();
     ui.state(object.state);
+    if (object.state === 'boon' && !document.hidden) music.step(game, true, true);
     return;
   }
   if (type === 'clear') {
@@ -253,9 +263,9 @@ function clearInput() {
   mouse = right = false;
   dragging = null;
 }
-function release() {
+function release(keepSong = false) {
   clearInput();
-  music.set(opt.sound, true);
+  if (!keepSong) music.set(opt.sound, true);
   if (document.pointerLockElement) document.exitPointerLock?.();
 }
 function lock() {
@@ -585,6 +595,9 @@ function controls() {
       if (game.state === 'intro') opening.hold();
       else ui.pause();
       clearInput();
+      if (game.state === 'boon' || ui.rite) music.set(opt.sound, true);
+    } else if (game.state === 'boon' || ui.rite) {
+      music.set(opt.sound);
     }
     last = 0;
   });
@@ -614,6 +627,21 @@ function update(dt) {
   const st = game.state,
     menu = st === 'menu';
   if (ui.rite || (ui.page !== 'play' && !menu)) return 0;
+  if (bossTransition) {
+    const cut = bossTransition;
+    cut.age += dt;
+    if (!cut.cut && cut.age >= .78) {
+      cut.cut = true;
+      clearInput();
+      game.descent(); // reset the score and replace the arena only at full black
+    }
+    if (cut.age >= 1.76) {
+      bossTransition = null;
+      clearInput();
+    }
+    // Hold the simulation until the reveal finishes, including the descent countdown.
+    return 0;
+  }
   const p = game.p;
   if (menu) {
     let a = camera.aspect,
@@ -637,6 +665,7 @@ function update(dt) {
     let step = Math.min(remaining, 1 / 90);
     remaining -= step;
     total += game.step(step, inputFrame);
+    if (bossTransition) break;
   }
   if (ui.page === 'archive') posePreview(game, ui, camera.aspect, dt);
   clock += dt;
@@ -816,6 +845,17 @@ function draw(dt, ds) {
     camera, photo?.on||ui.page!=='play'?0:dt,
   );
   hud.draw(game, camera, visual, opt, stick, dt, fps, !locked, photo?.on);
+  if (bossTransition) {
+    const t = bossTransition.age;
+    const opacity = smooth(t/.78) * (1-smooth((t-.98)/.78));
+    const c = hud.ctx;
+    c.save();
+    c.setTransform(1,0,0,1,0,0);
+    c.globalAlpha = opacity;
+    c.fillStyle = '#000';
+    c.fillRect(0,0,canvas.width,canvas.height);
+    c.restore();
+  }
 }
 function frame(now) {
   if (game.state === 'menu' && ui.page !== 'archive') {
@@ -825,6 +865,7 @@ function frame(now) {
   }
   if (interrupted) return;
   if(ui.rite || (opening.active && opening.waiting)) {
+    if (ui.rite && !document.hidden) music.step(game, true, true);
     last = 0;
     requestAnimationFrame(frame);
     return;
@@ -855,7 +896,9 @@ function frame(now) {
         }
       }
     }
-    music.step(game, ui.page === 'play');
+    if (!bossTransition || bossTransition.age >= .98) music.step(game, ui.page === 'play');
+  } else if (ui.page === 'boon' && !document.hidden) {
+    music.step(game, true, true);
   }
   last = now;
   requestAnimationFrame(frame);
@@ -1011,7 +1054,10 @@ function shell() {
   ui = new Overlay(app, game, opt, { capture, release, menuTrack:front=>menuSound.sync(front),full: fullscreen, change, photo, prepare, device:()=>useDevice(lastDevice,true),clean:()=>{clearInput();last=0},chime:k=>music.event(k,{}) });
   menuSound.listen(app,ui);
   controls();
-  window.flareResume=()=>menuSound.background(false);
+  window.flareResume=()=>{
+    menuSound.background(false);
+    if (game.state === 'boon' || ui.rite) music.set(opt.sound);
+  };
   window.flarePause = () => {
     menuSound.background(true);
     if (game.state === 'intro') {
