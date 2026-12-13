@@ -632,6 +632,7 @@ export class Battle {
     if (this.state === 'intro') {
       this.p.pitch = 0.034;
       this.begin(0);
+      this.onEntrance?.();
     } else if (this.state === 'descent') {
       this.clock = 5.15;
       this.advanceStory(0);
@@ -675,7 +676,11 @@ export class Battle {
       (this.road ? this.road.breach >= 1.18 && p.z <= this.road.end + 0.03 : t > 2.6) &&
       !this.meteors.length
     ) {
-      if (this.wave === 4 && this.mode !== 'endless') this.descent();
+      if (this.wave === 4 && this.mode !== 'endless') {
+        // The browser can cover the scene change; headless simulation stays immediate.
+        if (this.beforeDescent) this.beforeDescent();
+        else this.descent();
+      }
       else if (!this.perfectMode && (this.wave === 1 || this.wave === 3) && this.boons.length < 2) {
         deal(this);
         this.enter('boon');
