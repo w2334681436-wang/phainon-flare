@@ -851,6 +851,7 @@ function draw(dt, ds) {
     const c = hud.ctx;
     c.save();
     c.setTransform(1,0,0,1,0,0);
+    c.globalCompositeOperation = 'source-over';
     c.globalAlpha = opacity;
     c.fillStyle = '#000';
     c.fillRect(0,0,canvas.width,canvas.height);
