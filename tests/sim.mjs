@@ -34,7 +34,7 @@ const story = (difficulty, mode, serial) => {
       const a = g.track(160);
       if (g.clash) {
         const c = g.clash;
-        if (c.t > c.len * 0.53 && !c.result) g.command(c.need);
+        if (c.t > c.len * (c.center-.05) && !c.result) g.command(c.need);
       } else if (g.road && !a) {
         p.yaw = angle(p, g.road.gate);
         input = { z: 1, run: true };
