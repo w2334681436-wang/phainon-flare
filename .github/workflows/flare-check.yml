@@ -1,0 +1,26 @@
+name: 游戏逻辑与离线 HTML 验证
+on:
+  push:
+    branches: [main, 'fix/**']
+    paths: ['src/**', 'tests/**', 'build.mjs', 'package*.json', 'app/AndroidManifest.xml', '.github/workflows/flare-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flare-HTML
+          path: Flare.html
+          if-no-files-found: error
