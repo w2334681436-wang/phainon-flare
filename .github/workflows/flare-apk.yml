@@ -1,0 +1,47 @@
+name: 耀斑逐日 APK 测试包
+on:
+  push:
+    branches: ['fix/flare-audio-entrance-gravity']
+    paths: ['.github/workflows/flare-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: npm ci
+      - run: bash app/build.sh
+      - name: Sign standalone test APK and verify
+        run: |
+          set -eu
+          keytool -genkeypair -keystore "$RUNNER_TEMP/flare-test.jks" -storepass android -keypass android -alias flaretest -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Flare Test Build"
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/flare-test.jks" --ks-pass pass:android --key-pass pass:android --out out/Flare-build3-test.apk out/Flare-aligned-unsigned.apk
+          "$BT/apksigner" verify --verbose out/Flare-build3-test.apk
+          unzip -p out/Flare-build3-test.apk assets/index.html | cmp - Flare.html
+          sha256sum out/Flare-build3-test.apk Flare.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flare-build3-test
+          path: |
+            out/Flare-build3-test.apk
+            Flare.html
+      - name: Attach test package separately, preserving official APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload v1.0 out/Flare-build3-test.apk --repo "$GITHUB_REPOSITORY"
