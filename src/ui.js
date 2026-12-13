@@ -1,6 +1,7 @@
 import {presets,previewTemplate,setupPreview,updateEstimate} from './quality.js';
 import { Inheritance } from './inheritance.js';
 import {validFullDeck} from './game.js';
+import {entranceLocked} from './charge.js';
 import { cards, symbol, compendium } from './blessings.js';
 import { archive, archivePage, display } from './codex.js';
 import { difficulties, traits, chapters, actions } from './game.js';
@@ -618,6 +619,7 @@ export class Overlay {
       return;
     }
     if (k === 'pause') {
+      if(entranceLocked(g.p))return;
       this.pause();
       return;
     }
