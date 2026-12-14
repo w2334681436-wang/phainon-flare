@@ -1717,3 +1717,91 @@ body.captured #skip::before {
 
 #fireBadge{position:fixed;z-index:3;pointer-events:none;color:#ffbd76}#fireBadge[hidden],#fireBadge .fireDetail[hidden],body:not(.play) #fireBadge{display:none!important}#fireBadge>button{display:grid;place-items:center;width:100%;height:100%;padding:3px;border:1px solid #e89951;border-radius:5px;background:#3e241cdb;color:#ffb465;pointer-events:auto;touch-action:none;cursor:pointer;box-shadow:0 0 7px #f0712540}#fireBadge.protected>button{color:#ffde9a;border-color:#ffe0a5}#fireBadge>button svg{width:100%;height:100%}.fireDetail{position:absolute;top:calc(100% + 7px);left:0;width:min(245px,75vw);display:grid;gap:5px;padding:10px 12px;border:1px solid #a66b3f;border-radius:5px;background:#17121af2;color:#eddbc4;font-size:clamp(11px,2.6vh,13px);line-height:1.3;box-shadow:0 4px 18px #0008}.fireDetail b{color:#ffbb76;font-size:1.12em}.fireDetail em{font-style:normal;color:#ffc57c}.alignRight .fireDetail{left:auto;right:0}.above .fireDetail{top:auto;bottom:calc(100% + 7px)}
 .battleStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.battleStats span{min-width:0;white-space:normal}.battleStats b{font-size:clamp(17px,3.7vh,26px);overflow-wrap:anywhere}@media(max-width:440px){.battleStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Build 8 — viewport-aware settings, modal and result layouts. */
+.overlay.modal{
+  overflow:hidden;
+  padding:max(8px,var(--safeY)) max(8px,var(--safeX));
+}
+.panel{
+  width:min(94vw,640px);
+  max-height:calc(100vh - 2 * max(8px,var(--safeY)));
+  max-height:calc(100dvh - 2 * max(8px,var(--safeY)));
+  min-height:0;
+  padding:clamp(12px,2.2vw,30px);
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.panel.wide{width:min(94vw,800px)}
+.panel .head h2{font-size:clamp(20px,min(2.4vw,3.6vh),28px)}
+.panel .head{gap:clamp(8px,1.7vw,18px)}
+.panel .row{flex-wrap:wrap}
+.overlay.modal:has(.devices) .panel{
+  width:min(95vw,760px);
+  max-height:calc(100dvh - 2 * max(8px,var(--safeY)));
+  padding:clamp(12px,1.9vw,26px);
+}
+.overlay.modal:has(.devices) .panel .line{min-width:0;gap:clamp(6px,1vw,12px)}
+.overlay.modal:has(.devices) .panel input[type=range]{width:clamp(68px,36%,145px);max-width:42%}
+@media(min-width:760px) and (min-height:600px){
+  .overlay.modal:has(.devices) .panel{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    column-gap:clamp(12px,1.8vw,24px);
+    align-content:start;
+  }
+  .overlay.modal:has(.devices) .panel>.head,
+  .overlay.modal:has(.devices) .panel>.devices,
+  .overlay.modal:has(.devices) .panel>.aimLine,
+  .overlay.modal:has(.devices) .panel>.qualityView,
+  .overlay.modal:has(.devices) .panel>.shutterNote,
+  .overlay.modal:has(.devices) .panel>p,
+  .overlay.modal:has(.devices) .panel>.start,
+  .overlay.modal:has(.devices) .panel>[data-a=resetConfig],
+  .overlay.modal:has(.devices) .panel>.line.patch{
+    grid-column:1/-1;
+  }
+}
+@media(max-height:560px){
+  .overlay.modal:has(.devices) .panel{padding:9px 13px}
+  .overlay.modal:has(.devices) .panel .head{margin-bottom:7px;padding-bottom:8px}
+  .overlay.modal:has(.devices) .panel .line{padding:5px 0;min-height:35px}
+  .overlay.modal:has(.devices) .panel .line button{min-height:31px}
+  .overlay.modal:has(.devices) .panel p{font-size:12px;line-height:1.45;margin:4px 0 7px}
+  .overlay.modal:has(.devices) .panel .qualityView{margin:5px 0}
+}
+.overlay.modal:has(.battleStats) .panel{
+  width:min(94vw,780px);
+  max-height:calc(100dvh - 2 * max(8px,var(--safeY)));
+  padding:clamp(13px,2.5vw,32px);
+}
+.overlay.modal:has(.battleStats) .battleStats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr));
+  gap:clamp(8px,1.5vw,16px);
+  margin:clamp(9px,2vh,18px) 0 clamp(12px,2.4vh,24px);
+}
+.overlay.modal:has(.battleStats) .battleStats span{
+  min-width:0;
+  white-space:normal;
+  text-align:center;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.overlay.modal:has(.battleStats) .battleStats b{
+  font-size:clamp(16px,min(2.1vw,3.4vh),26px);
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+.overlay.modal:has(.battleStats) .panel>p{max-width:100%;font-size:clamp(12px,1.7vh,14px)}
+@media(max-width:420px){
+  .overlay.modal:has(.battleStats) .battleStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:520px){
+  .overlay.modal:has(.battleStats) .panel{padding:10px 14px}
+  .overlay.modal:has(.battleStats) .panel .head{margin-bottom:7px;padding-bottom:8px}
+  .overlay.modal:has(.battleStats) .battleStats{gap:7px;margin:7px 0 10px}
+  .overlay.modal:has(.battleStats) .battleStats b{font-size:clamp(15px,2.7vh,21px)}
+  .overlay.modal:has(.battleStats) .panel>p{line-height:1.45;margin:4px 0 8px}
+}
