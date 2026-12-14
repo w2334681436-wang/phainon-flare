@@ -37,6 +37,7 @@ const preferences = {
   effort: 32,
   sound: true,
   motion: true,
+  lowHealth: true,
   shutter: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 38,
   light: true,
   fps: false,
@@ -134,6 +135,28 @@ const fadeOutTime=.78, blackHold=.50, fadeInTime=.78, revealAt=fadeOutTime+black
 const bossFade=document.createElement('div');
 bossFade.id='bossFade';bossFade.setAttribute('aria-hidden','true');document.body.appendChild(bossFade);
 const transitionLocked=()=>!!bossTransition?.cut;
+// Isolated DOM status button: no changes to the canvas combat hitboxes.
+const fireBadge=document.createElement('div');fireBadge.id='fireBadge';fireBadge.hidden=true;
+fireBadge.innerHTML='<button type="button" aria-label="焚世增益，长按或按住 B 查看" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2c1 5 5 6 6 11 1 5-2 9-6 9s-8-3-8-7c0-3 2-5 4-7 0 4 2 5 3 3 1-2 0-5 1-9Z"/></svg></button><div class="fireDetail" hidden><b>焚世</b><span>攻击伤害 +80%</span><span>破韧效率 +20%</span><span>持续至本局结束</span><span>每秒自损1点，最低20生命</span><em></em></div>';
+document.body.appendChild(fireBadge);
+const fireButton=fireBadge.querySelector('button'),fireDetail=fireBadge.querySelector('.fireDetail');
+let fireHold=null,firePointer=null;
+function showFire(on){fireDetail.hidden=!on;fireButton.setAttribute('aria-expanded',String(on));}
+function resetFire(){clearTimeout(fireHold);fireHold=null;firePointer=null;showFire(false);}
+fireButton.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!fireBadge.hidden)showFire(true)});
+fireButton.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')showFire(false)});
+fireButton.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(e.pointerType==='mouse'){showFire(true);return;}resetFire();firePointer=e.pointerId;try{fireButton.setPointerCapture(e.pointerId)}catch{}fireHold=setTimeout(()=>{if(firePointer===e.pointerId&&!fireBadge.hidden)showFire(true)},350)});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])fireButton.addEventListener(event,e=>{e.stopPropagation();if(e.pointerType!=='mouse')resetFire()});
+for(const event of ['mousedown','mouseup','click','contextmenu'])fireButton.addEventListener(event,e=>{e.stopPropagation();e.preventDefault()});
+function syncFireBadge(){
+  const a=hud.buffAnchor,visible=!!(a&&ui?.page==='play'&&game.ablaze&&!photo?.on&&!ui.rite&&!entranceLocked(game.p)&&!bossTransition);
+  if(fireBadge.hidden!==!visible)fireBadge.hidden=!visible;
+  if(!visible){if(!fireDetail.hidden||fireHold!==null)resetFire();return;}
+  fireBadge.style.left=(a.x-a.size/2)+'px';fireBadge.style.top=(a.y-a.size/2)+'px';fireBadge.style.width=a.size+'px';fireBadge.style.height=a.size+'px';
+  fireBadge.classList.toggle('above',a.y>innerHeight*.55);fireBadge.classList.toggle('alignRight',a.x>innerWidth*.5);
+  fireBadge.classList.toggle('protected',game.p.hp<=20);
+  const status=game.p.hp<=20?'灼烧保护已生效':'自身灼烧进行中';if(fireDetail.lastElementChild.textContent!==status)fireDetail.lastElementChild.textContent=status;
+}
 const game = new Battle(event);
 // Presentation-only hook: the deterministic battle can also run without a DOM.
 game.onEntrance = () => { startCharge(game.p);clearInput();syncEntrance(); };
@@ -268,6 +291,7 @@ function syncEntrance(){
   if(pause){pause.style.opacity=String(opacity);pause.style.pointerEvents=opacity<1?'none':'';}
 }
 function clearInput() {
+  resetFire();
   keys.clear();
   pointers.clear();
   stick = {};
@@ -447,6 +471,7 @@ function controls() {
     lockPending = false;
   });
   window.addEventListener('keydown', (e) => {
+    if(e.code==='KeyB'&&ui.page==='play'&&!fireBadge.hidden){e.preventDefault();showFire(true);return;}
     if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(cmd[e.code]||/^(Key[WASDXCP]|Digit[123]|Enter|Arrow.+)$/.test(e.code)))useDevice('keyboard');
     if(ui.rite){
       e.preventDefault();
@@ -510,7 +535,7 @@ function controls() {
     keys.add(e.code);
     if (!e.repeat && cmd[e.code]) game.command(cmd[e.code]);
   });
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (e) => {keys.delete(e.code);if(e.code==='KeyB')showFire(false)});
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     if (ui.rite || ui.page !== 'play' || entranceLocked(game.p) || transitionLocked()) return;
@@ -862,7 +887,7 @@ function draw(dt, ds) {
     camera, photo?.on||ui.page!=='play'?0:dt,
   );
   hud.draw(game, camera, visual, opt, stick, dt, fps, !locked, photo?.on);
-  syncEntrance();
+  syncEntrance();syncFireBadge();
   const fadeAge=bossTransition?.age??0;
   bossFade.style.opacity=String(bossTransition?smooth(fadeAge/fadeOutTime)*(1-smooth((fadeAge-revealAt)/fadeInTime)):0);
 }
