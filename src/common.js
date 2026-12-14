@@ -2,6 +2,16 @@ export const TAU = Math.PI * 2,
   PI = Math.PI;
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   lerp = (a, b, u) => a + (b - a) * u;
+// Bound a single mouse-look event so pointer-lock reacquisition or a browser
+// delta spike cannot spin the camera. Normal motion remains unmodified.
+export function safeMouseDelta(dx,dy,sensitivity=100){
+  if(!Number.isFinite(dx)||!Number.isFinite(dy)||Math.abs(dx)>240||Math.abs(dy)>240)return null;
+  const coeff=.00244*Math.min(260,Math.max(1,Number(sensitivity)||100))/100;
+  const angle=Math.hypot(dx,dy)*coeff;
+  if(angle<=.14||angle===0)return [dx,dy];
+  const scale=.14/angle;
+  return [dx*scale,dy*scale];
+}
 export const smooth = (x) => ((x = clamp(x)), x * x * (3 - 2 * x)),
   damp = (a, b, s, dt) => lerp(a, b, 1 - Math.exp(-s * dt));
 export const diff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b)),
