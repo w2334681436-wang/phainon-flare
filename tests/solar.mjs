@@ -76,3 +76,20 @@ g.command('lock');assert.equal(p.lock,a);
 g.auto=false;g.step(1/90);assert(p.assist===a);
 g.command('lock');g.auto=true;g.step(1/90);assert(!p.assist&&!p.lock);
 console.log('PASS no keyboard attraction, close steering on touch, per-input lock, manual override');
+
+// Build 6: four distinct damaging enhanced attacks per ruin; never reward whiffs.
+{
+ const b=new Battle(()=>{});b.rehearse('still',1);const p=b.p,a=b.boss;
+ p.god=20;p.transform=0;p.ruin=0;p.ruinHits=0;a.cd=20;a.guard=0;a.clashCD=20;a.born=3;
+ a.x=p.x+100;a.z=p.z-100;
+ b.resolve({id:'a',g:true});assert.equal(p.ruinHits,0);assert.equal(p.ruin,0);
+ a.x=p.x;a.z=p.z-4;a.hp=a.max;a.stun=0;a.drift=0;
+ p.yaw=0;
+ for(let j=0;j<4;j++){b.resolve({id:'a',g:true});assert.equal(p.ruinHits,(j+1)%4);assert.equal(p.ruin,Math.floor((j+1)/4));}
+ const token=b.bullets.at(-1).ruinStrike;assert(token.counted);b.creditRuin(token);assert.equal(p.ruinHits,0);
+ p.ruin=6;p.ruinHits=3;b.creditRuin({});assert.equal(p.ruin,7);assert.equal(p.ruinHits,0);b.creditRuin({});assert.equal(p.ruinHits,0);
+ p.ruin=0;b.resolve({id:'blitz',g:true});assert.equal(p.ruin,2);assert.equal(p.reprisal,1.01);
+ b.mode='duel';p.hp=200;p.inv=0;p.perfect=0;p.parry=0;p.guard=false;b.boons=[];b.damage(100,a,false);assert(Math.abs(p.hp-(200-100*.48*.60))<1e-8);
+ b.savePoint(5);assert.equal(b.saved.ruinHits,0);assert.equal(b.saved.clashRounds,0);assert.equal(b.saved.runCasts,0);
+ console.log('PASS four distinct damaging swings per ruin, empty attacks, duplicate token, cap, boss E two ruin and 40% extra reduction');
+}
