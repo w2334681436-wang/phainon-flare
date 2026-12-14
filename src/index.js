@@ -6,7 +6,7 @@ import { createStudio } from './studio.js';
 import { Opening } from './opening.js';
 import { Viewfinder, stillImage } from './photo.js';
 import * as T from 'three';
-import { clamp, damp, PI, TAU, smooth, dist } from './common.js';
+import { clamp, damp, PI, TAU, smooth, dist, safeMouseDelta } from './common.js';
 import { posePreview } from './codex.js';
 import { lightRig } from './weather.js';
 
@@ -101,7 +101,9 @@ let dragging = null,
   mouse = false,
   right = false,
   locked = false,
-  lockPending = false;
+  lockPending = false,
+  mousePoint = null,
+  discardNextMouseDelta = true;
 let shock = 0,
   zoom = 0,
   roll = 0,
@@ -298,6 +300,8 @@ function clearInput() {
   aim = {};
   mouse = right = false;
   dragging = null;
+  mousePoint = null;
+  discardNextMouseDelta = true;
 }
 function release(keepSong = false) {
   clearInput();
@@ -311,10 +315,10 @@ function lock() {
     let result = canvas.requestPointerLock();
     if (result?.catch)
       result.catch(() => {
-        lockPending = false;
+        lockPending = false;mousePoint=null;discardNextMouseDelta=false;
       });
   } catch {
-    lockPending = false;
+    lockPending = false;mousePoint=null;discardNextMouseDelta=false;
   }
 }
 function capture(film = false) {
@@ -393,6 +397,11 @@ function resize() {
   if (resized) clearInput();
   needsStill = true;
 }
+function lookMouse(dx,dy){
+  if(discardNextMouseDelta){discardNextMouseDelta=false;return;}
+  const delta=safeMouseDelta(dx,dy,opt.sens);
+  if(delta)look(delta[0],delta[1]);
+}
 function look(dx, dy) {
   if (ui.rite || ui.page !== 'play' || !game.active || entranceLocked(game.p) || transitionLocked() || game.fall || game.clash?.sky) return;
   let p = game.p;
@@ -464,11 +473,13 @@ function controls() {
     locked = document.pointerLockElement === canvas;
     document.body.classList.toggle('captured', locked);
     lockPending = false;
+    mousePoint=null;discardNextMouseDelta=true;
+    if(locked)dragging=null;
     if (was && !locked && !opt.touch && ui.page === 'play'&&!ui.rite) ui.pause();
     if (locked && (ui.page !== 'play'||opt.touch)) document.exitPointerLock?.();
   });
   document.addEventListener('pointerlockerror', () => {
-    lockPending = false;
+    lockPending = false;mousePoint=null;discardNextMouseDelta=false;
   });
   window.addEventListener('keydown', (e) => {
     if(e.code==='KeyB'&&ui.page==='play'&&!fireBadge.hidden){e.preventDefault();showFire(true);return;}
@@ -571,6 +582,8 @@ function controls() {
     }
     if (!locked) lock();
     dragging = e.pointerId;
+    mousePoint={x:e.clientX,y:e.clientY};
+    discardNextMouseDelta=false;
     if (e.button === 0) {
       mouse = true;
       game.command('atk');
@@ -582,10 +595,19 @@ function controls() {
     if (e.button === 1) game.command('lock');
   });
   document.addEventListener('mousemove', (e) => {
-    if (locked || dragging != null) look(e.movementX, e.movementY);
+    if(locked)lookMouse(e.movementX,e.movementY);
   });
   window.addEventListener('pointermove', (e) => {
     let id = e.pointerId;
+    // Without pointer lock, track this pointer's actual screen coordinates.
+    // Do not reuse movementX, which can contain a stale jump after lock failure.
+    if(e.pointerType==='mouse'&&id===dragging&&!locked){
+      if(lockPending){mousePoint={x:e.clientX,y:e.clientY};return;}
+      if(!mousePoint){mousePoint={x:e.clientX,y:e.clientY};return;}
+      const dx=e.clientX-mousePoint.x,dy=e.clientY-mousePoint.y;
+      mousePoint={x:e.clientX,y:e.clientY};lookMouse(dx,dy);
+      return;
+    }
     if (id === stick.id) {
       let dx = e.clientX - stick.x,
         dy = e.clientY - stick.y,
@@ -603,7 +625,7 @@ function controls() {
     if (e.pointerType === 'mouse') {
       if (e.button === 0) mouse = false;
       if (e.button === 2) right = false;
-      dragging = null;
+      if(e.buttons===0){dragging=null;mousePoint=null;}
     }
     if (stick.id === e.pointerId) stick = {};
     if (aim.id === e.pointerId) aim = {};
@@ -624,9 +646,8 @@ function controls() {
   });
   window.addEventListener('pointercancel', up);
   window.addEventListener('mouseup', (e) => {
-    if (!e.button) mouse = false;
-    if (e.button === 2) right = false;
-    dragging = null;
+    mouse=!!(e.buttons&1);right=!!(e.buttons&2);
+    if(e.buttons===0){dragging=null;mousePoint=null;}
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
