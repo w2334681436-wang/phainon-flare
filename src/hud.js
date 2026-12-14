@@ -8,7 +8,7 @@ const portraits = [baseFace, sunFace].map((src) => {
 import { escapeDirection, pullFalloff } from './break.js';
 import { V } from './shape.js';
 import { smooth, clamp, PI, TAU, dist, angle, diff } from './common.js';
-import { actions, skills, chapters } from './game.js';
+import { actions, skills, chapters, baseCD, godCD } from './game.js';
 import { icons } from './ui.js';
 const art = {
   ...icons,
@@ -47,6 +47,7 @@ export class Hud {
     this.dir = 0;
     this.sign = 1;
     this.touch = null;
+    this.buffAnchor=null;this.lowShade=0;this.coolPrev=[];this.coolPulse=[];this.coolForm=null;
   }
   resize(w, h, opt) {
     const d = Math.min(2, devicePixelRatio || 1);
@@ -96,6 +97,7 @@ export class Hud {
         this.catch =
           0;
       this.msg = this.toast = this.chapter = this.earned = null;
+      this.lowShade=0;this.coolPrev=[];this.coolPulse=[];this.coolForm=null;this.buffAnchor=null;
     }
     if (k === 'chapter') {
       this.chapter = { ...d, t: 3.15 };
@@ -192,6 +194,7 @@ export class Hud {
     const cut = ['intro', 'ending', 'descent'].includes(g.state),
       ready = p.energy >= 12;
     c.clearRect(0, 0, w, h);
+    this.buffAnchor=null;
     if (
       g.state === 'defeat' ||
       g.state === 'lost' ||
@@ -398,6 +401,15 @@ export class Hud {
         c.restore();
       }
       c.restore();
+    }
+    // Low-health tint is behind the combat HUD and directional warnings.
+    const lowTarget=opt.lowHealth&&!photo&&!cut&&!p.transform&&g.active?clamp((.25-p.hp/p.max)/.25):0;
+    this.lowShade+=(lowTarget-this.lowShade)*Math.min(1,dt*7);
+    if(this.lowShade>.005&&!photo&&!cut&&!p.transform){
+      c.save();c.translate(X,Y);c.scale(X,Y);c.globalAlpha=.55*this.lowShade;
+      const edge=c.createRadialGradient(0,0,.55,0,0,1.32);
+      edge.addColorStop(0,'#75070a00');edge.addColorStop(.66,'#75070a18');edge.addColorStop(1,'#65080ce6');
+      rect(-1,-1,2,2,edge);c.restore();
     }
     if (this.red) {
       c.save();
@@ -696,7 +708,7 @@ export class Hud {
       bar(x, by + 11 * u, ww / n - 2 * u, 4.4 * u, clamp(value - j), p.divine ? '#fff8a8' : G);
     }
     const stateText = p.divine
-      ? (p.finish ? '终击' : p.god.toFixed(1) + ' s') + '   毁伤 ' + p.ruin + '/7'
+      ? (p.finish ? '终击' : p.god.toFixed(1) + ' s') + '   毁伤 ' + p.ruin + '/7'+(p.ruin<7?' · '+(p.ruinHits||0)+'/4':'')
       : '火种 ' + p.energy + '/12';
     txt(stateText, bx, by + 30 * u, phone ? 11.4 * u : 13 * u, p.divine ? '#fff7cf' : G, 'left', sans, 600);
     if(g.ablaze||g.embers>0){
@@ -704,10 +716,10 @@ export class Hud {
       const align=phone&&b?'left':'right';
       c.save();
       if(g.ablaze){
-        const flash=.5+.5*Math.cos(Math.PI*2*g.burnTick);
         c.shadowColor='#ff5600';c.shadowBlur=8;
         rect(bx,by+4*u,ww*ratio,1.5*u,'#ff7c40');
-        txt('焚世  +80%',x,y,phone?10.8*u:13*u,flash>.58?'#ffe291':'#ff9861',align,sans,700);
+        const size=Math.max(25,24*u);
+        this.buffAnchor={x:align==='left'?x+size/2:x-size/2,y:y-size*.05,size};
       }else if(!phone||!b){
         txt('终结技  '+g.embers+'/10',x,y,phone?10.4*u:12*u,g.embers===9?'#ff984e':G,align,sans,600);
       }else{
@@ -990,6 +1002,13 @@ export class Hud {
           y: h - 83 * u,
           r: (i === 3 ? 33 : 27) * u,
         }));
+    const form=!!p.divine;
+    if(this.coolForm!==form){this.coolPrev=p.cd.slice();this.coolPulse=[0,0,0];this.coolForm=form;}
+    for(let j=0;j<3;j++){
+      this.coolPulse[j]=Math.max(0,(this.coolPulse[j]||0)-dt);
+      if(this.coolPrev[j]>0&&p.cd[j]<=0)this.coolPulse[j]=.25;
+      this.coolPrev[j]=p.cd[j];
+    }
     for (let { x, y, r, id } of buttons) {
       if (g.fall || (g.clash?.sky && id !== 'guard' && id !== 'atk')) continue;
       const i = ['q', 'w', 'f', 'god'].indexOf(id);
@@ -1005,8 +1024,9 @@ export class Hud {
               : id;
       let cool =
         i === 3 ? 0 : i >= 0 ? p.cd[i] : id === 'dash' && !p.dashN ? p.dashCD : id === 'guard' ? p.brace : 0;
+      const star=i===0&&form,empty=star&&!p.ruin,full=star&&p.ruin>=4&&!cool;
       const on =
-        (i === 3 && (ready || p.divine)) ||
+        full || (i === 3 && (ready || p.divine)) ||
         (id === 'lock' && p.lock) ||
         (g.clash
           ? id === g.clash.need && !g.clash.contact
@@ -1024,6 +1044,13 @@ export class Hud {
         circle(x, y, r + 3.4 * u, on ? G : '#ffeac790', 0.94 * u, 3.15, 5.99);
         diamond(x, y - r - 3.4 * u, 3.5 * u, on ? G : W, true);
       }
+      if(i>=0&&i<3&&cool){
+        const max=(form?godCD:baseCD)[i]*(g.has(3)?.72:1);
+        if(max>0)circle(x,y,r*.89,'#e5c280bc',2*u,-PI/2,-PI/2+TAU*clamp(1-cool/max));
+      }
+      if(i>=0&&i<3&&!cool&&!empty&&this.coolPulse[i]>0){
+        c.save();c.globalAlpha=.6*this.coolPulse[i]/.25;circle(x,y,r+3*u,G,2*u);c.restore();
+      }
       if (i === 3)
         circle(
           x,
@@ -1034,7 +1061,7 @@ export class Hud {
           -PI / 2,
           -PI / 2 + TAU * (p.divine ? p.god / game.godMax : p.energy / 12),
         );
-      c.globalAlpha = cool ? 0.26 : 1;
+      c.globalAlpha = cool ? 0.26 : empty ? .34 : 1;
       symbol(
         key,
         x,
@@ -1046,7 +1073,7 @@ export class Hud {
       if (i >= 0) {
         if (phone)
           txt(
-            i === 3 && p.divine ? (p.finish ? '终击' : Math.ceil(p.god) + '秒') : skills[i][+!!p.divine],
+            i === 3 && p.divine ? (p.finish ? '终击' : Math.ceil(p.god) + '秒') : star&&!cool?(empty?'缺毁伤':Math.min(4,p.ruin)*16+'陨石'):skills[i][+!!p.divine],
             x,
             y + r * 0.513,
             11.75 * u,
@@ -1058,6 +1085,7 @@ export class Hud {
         else {
           txt(['Q', 'E', 'F', 'R'][i], x, y - r - 16 * u, 14.5 * u, W, 'center', 'Georgia', 700);
           txt(skills[i][+!!p.divine], x, y + 47 * u, 14.5 * u, on ? G : W, 'center', ser, 600);
+          if(star&&!cool)txt(empty?'毁伤不足':Math.min(4,p.ruin)*16+' 颗陨石',x,y+63*u,10.5*u,full?G:M,'center',sans,600);
         }
       }
       if (cool)
