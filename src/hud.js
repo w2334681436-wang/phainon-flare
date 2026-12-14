@@ -402,14 +402,26 @@ export class Hud {
       }
       c.restore();
     }
-    // Low-health tint is behind the combat HUD and directional warnings.
-    const lowTarget=opt.lowHealth&&!photo&&!cut&&!p.transform&&g.active?clamp((.25-p.hp/p.max)/.25):0;
-    this.lowShade+=(lowTarget-this.lowShade)*Math.min(1,dt*7);
-    if(this.lowShade>.005&&!photo&&!cut&&!p.transform){
-      c.save();c.translate(X,Y);c.scale(X,Y);c.globalAlpha=.55*this.lowShade;
-      const edge=c.createRadialGradient(0,0,.55,0,0,1.32);
-      edge.addColorStop(0,'#75070a00');edge.addColorStop(.66,'#75070a18');edge.addColorStop(1,'#65080ce6');
-      rect(-1,-1,2,2,edge);c.restore();
+    // Persistent low-HP vignette, independent of the transient injury flash.
+    // The gradient reaches full strength at the MIDPOINT of every screen edge,
+    // not just the corners. Keep the central aiming area transparent.
+    const hpRatio=clamp(p.hp/Math.max(1,p.max));
+    const lowEnabled=opt.lowHealth!==false&&!photo&&!cut&&!p.transform&&g.active;
+    const lowTarget=lowEnabled&&hpRatio<.25? .24+.65*clamp((.25-hpRatio)/.25):0;
+    this.lowShade+=(lowTarget-this.lowShade)*(1-Math.exp(-Math.max(0,dt)*6));
+    if(this.lowShade>.003&&!photo&&!cut&&!p.transform&&opt.lowHealth!==false){
+      c.save();
+      c.globalCompositeOperation='source-over';
+      c.globalAlpha=this.lowShade;
+      c.translate(X,Y);c.scale(X,Y);
+      const edge=c.createRadialGradient(0,0,0,0,0,1);
+      edge.addColorStop(0,'#960b0e00');
+      edge.addColorStop(.53,'#960b0e00');
+      edge.addColorStop(.70,'#960b0e38');
+      edge.addColorStop(.86,'#a00c12a6');
+      edge.addColorStop(1,'#a30b12f2');
+      rect(-1,-1,2,2,edge);
+      c.restore();
     }
     if (this.red) {
       c.save();
