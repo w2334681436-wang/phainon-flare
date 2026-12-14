@@ -581,9 +581,8 @@ function controls() {
       return;
     }
     if (!locked) lock();
-    dragging = e.pointerId;
-    mousePoint={x:e.clientX,y:e.clientY};
-    discardNextMouseDelta=false;
+    if(locked){dragging=null;mousePoint=null;}
+    else{dragging=e.pointerId;mousePoint={x:e.clientX,y:e.clientY};discardNextMouseDelta=false;}
     if (e.button === 0) {
       mouse = true;
       game.command('atk');
