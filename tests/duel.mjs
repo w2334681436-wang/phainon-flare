@@ -120,8 +120,13 @@ for (const d of [13.8, 25]) {
   frame(145);
   g.command('atk');
   frame(45);
-  assert.equal(p.ruin, 4);
-  assert(p.god > 19 && p.god < 20);
+  assert.equal(p.ruin, 2); // a swing alone cannot grant a ruin
+  // At 18 metres only actual travelling sword waves can earn credit.
+  for(let j=0;j<540&&p.ruin<4;j++)frame(1,{fire:true});
+  assert.equal(p.ruin,4);
+  frame(65); // complete the last buffered recovery and travelling waves
+  assert.equal(p.ruin,4);
+  const beforeQ=p.god;assert(beforeQ>10&&beforeQ<20);
   g.command('q');
   frame(60);
   assert.equal(g.meteors.length, 64);
@@ -131,11 +136,11 @@ for (const d of [13.8, 25]) {
   assert.equal(count('meteor'), 64);
   g.command('w');
   frame(27);
-  assert(p.reprisal > 0 && p.ruin >= 1);
+  assert(p.reprisal > 0 && p.ruin === 2);
   frame(136);
   assert(!p.reprisal);
   assert.equal(count('challenge'), 1);
-  assert(p.god > 10 && p.god < 15);
+  assert(p.god > 0 && p.god < beforeQ-4);
 }
 {
   const { g, p, frame, log } = scene('duel', 13.8);
