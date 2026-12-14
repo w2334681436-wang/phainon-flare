@@ -58,7 +58,14 @@ export class MenuSound{
     this.bank=new Map();this.volume=-1;this.last=-99;
     this.front=false;this.awake=true;this.waiting=false;
     this.el=new Audio();
-    this.el.loop=true;this.el.preload='auto';this.el.setAttribute('playsinline','');
+    this.el.loop=false;this.el.preload='auto';this.el.setAttribute('playsinline','');
+    this.didSkipLead=false;
+    this.el.addEventListener('loadedmetadata',()=>this.skipLead());
+    this.el.addEventListener('ended',()=>{
+      if(this.front&&this.volume>0&&this.awake&&this.opt.sound&&!document.hidden){
+        this.seekLoopStart();this.play();
+      }
+    });
     this.el.setAttribute('aria-label','日冕 · 主界面配乐');
     this.el.src=URL.createObjectURL(new Blob([bytes(coronation)],{type:'audio/mpeg'}));
     this.init();
@@ -88,8 +95,23 @@ export class MenuSound{
     if(this.c.state==='suspended'||this.c.state==='interrupted')this.c.resume().catch(()=>{});
     if(this.front&&this.volume>0&&this.el.paused)this.play();
   }
+  skipLead(){
+    if(this.didSkipLead||!Number.isFinite(this.el.duration))return;
+    this.didSkipLead=true;
+    if(this.el.duration>3.05){
+      try{this.el.currentTime=3;}catch{this.didSkipLead=false;}
+    }
+  }
+  seekLoopStart(){
+    if(Number.isFinite(this.el.duration)&&this.el.duration>3.05){
+      try{this.el.currentTime=3;return true;}catch{}
+    }
+    return false;
+  }
   play(){
     if(this.waiting||!this.el.paused||this.error)return;
+    this.skipLead();
+    if(this.didSkipLead&&Number.isFinite(this.el.duration)&&this.el.duration>3.05&&this.el.currentTime>=this.el.duration-.05)this.seekLoopStart();
     this.waiting=true;
     const reset=()=>{this.waiting=false};
     try{Promise.resolve(this.el.play()).then(reset,reset)}catch{reset()}
