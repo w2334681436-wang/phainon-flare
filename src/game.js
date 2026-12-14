@@ -127,6 +127,7 @@ function makePlayer() {
     max: 200,
     energy: 0,
     ruin: 0,
+    ruinHits: 0,
     reprisal: 0,
     fury: 0,
     finish: false,
@@ -214,6 +215,7 @@ export class Battle {
     this.evades = 0;
     this.clash = null;
     this.clashes = 0;
+    this.clashRounds=0;this.clashWins=0;this.runCasts=0;this.partialStats=false;
     this.fall = this.approach = this.airRecord = null;
     this.parries = 0;
     this.total = 0;
@@ -289,12 +291,15 @@ export class Battle {
       this.elapsed = save.elapsed;
       this.parries = save.parries;
       this.clashes = save.clashes ?? 0;
+      this.clashRounds=save.clashRounds??0;this.clashWins=save.clashWins??0;this.runCasts=save.runCasts??0;
+      this.partialStats=save.partialStats===true||save.clashRounds==null||save.runCasts==null;
       this.evades = save.evades;
       this.boons = [...save.boons];
       this.revived = !!save.revived;
       this.enhance();
       this.p.best = save.best;
       this.p.ruin = save.ruin ?? 0;
+      this.p.ruinHits=Number.isInteger(save.ruinHits)?clamp(save.ruinHits,0,3):0;
       this.p.god = clamp(save.god ?? 0, 0, this.godMax);
       this.p.energy = this.p.god ? 0 : clamp(save.energy ?? 0, 0, 12);
       if (save.wave >= 5 && mode !== 'endless') this.descent();
@@ -353,6 +358,7 @@ export class Battle {
       parries,
       evades,
       clashes: this.clashes,
+      clashRounds:this.clashRounds,clashWins:this.clashWins,runCasts:this.runCasts,partialStats:this.partialStats,
       difficulty,
       elapsed,
       mode,
@@ -363,6 +369,7 @@ export class Battle {
       best: this.p.best,
       energy: this.p.energy,
       ruin: this.p.ruin,
+      ruinHits:this.p.ruinHits,
       god: this.p.god,
     };
     this.emit('save', this.saved);
@@ -744,6 +751,7 @@ export class Battle {
       p.god = this.godMax;
       p.finish = false;
       p.ruin = Math.min(7, p.ruin + 2 + (this.has(2) ? 2 : 0));
+      if(p.ruin===7)p.ruinHits=0;
       p.inv = 2.3;
       p.attack = null;
       p.queue = null;
@@ -1084,6 +1092,7 @@ export class Battle {
     a.guard = 0;
     a.cd = 1.17;
     a.move = null;
+    if(result==='win'||result==='lose'){this.clashRounds++;if(result==='win')this.clashWins++;}
     if (result === 'win') {
       this.clashes++;
       if (this.has(11)) p.cd = [0, 0, 0];
@@ -1177,7 +1186,7 @@ export class Battle {
       d.contact = d.rush = false;
     }
   }
-  sunWave(id) {
+  sunWave(id,ruinStrike) {
     const p = this.p;
     const v = 26.4,
       yaw = p.yaw,
@@ -1195,12 +1204,21 @@ export class Battle {
       owner: p,
       blade: true,
       golden: true,
+      ruinStrike,
       hit: new Set(),
       width: id === 'e' ? 3.64 : 2.55,
       damage: id === 'e' ? 136 : 83,
     };
     this.bullets.push(wave);
     this.emit('solar', wave);
+  }
+  // A blade and its projectile share one credit; multi-target hits count once.
+  creditRuin(strike){
+    const p=this.p;
+    if(!strike||strike.counted||!p.god||!p.divine)return;
+    strike.counted=true;
+    if(p.ruin>=7){p.ruinHits=0;return;}
+    if(++p.ruinHits>=4){p.ruinHits=0;p.ruin=Math.min(7,p.ruin+1);}
   }
   retaliate() {
     const p = this.p;
@@ -1262,7 +1280,8 @@ export class Battle {
     }
     if (id === 'blitz') {
       const targets = this.mobs.filter((a) => !a.dead);
-      p.ruin = Math.min(7, p.ruin + targets.length);
+      p.ruin = Math.min(7, p.ruin + (this.boss&&targets.includes(this.boss)?2:targets.length));
+      if(p.ruin===7)p.ruinHits=0;
       p.fury = 1;
       p.reprisal = 1.01;
       for (const a of targets) {
@@ -1273,8 +1292,8 @@ export class Battle {
       return;
     }
     const enhanced = g && ['a', 'b', 'c', 'd', 'e', 'rush', 'plunge', 'parry'].includes(id);
-    if (enhanced && id !== 'parry') p.ruin = Math.min(7, p.ruin + 2);
-    if (g && ('abcde'.includes(id) || id === 'rush')) this.sunWave(id);
+    const ruinStrike=enhanced&&id!=='parry'?{counted:false}:null;
+    if (g && ('abcde'.includes(id) || id === 'rush')) this.sunWave(id,ruinStrike);
     const prime = enhanced ? this.track(R + 3.21, cone + 0.44) : null;
     let hits = 0;
     for (const a of this.mobs) {
@@ -1298,12 +1317,14 @@ export class Battle {
         }
         if (a === this.boss && a.drift > 0.16 && ['a', 'b', 'c', 'd', 'e'].includes(id)) continue;
         const force = id === 'w' || id === 'parry' || id === 'e' || id === 'plunge' ? 10 : 3.5;
+        const beforeDamage=this.total;
         this.hurt(
           a,
           damage * (enhanced ? (a === prime ? 3.05 : 1.87) : 1) * (id === 'rush' && this.has(5) ? 1.5 : 1),
           force,
           p,
         );
+        if(this.total>beforeDamage)this.creditRuin(ruinStrike);
         hits++;
       }
     }
@@ -1318,6 +1339,7 @@ export class Battle {
   // The bank survives returning to the title, replacing a campaign and
   // swapping between modes. A checkpoint only remembers its own active fire.
   countUltimate() {
+    this.runCasts++;
     if(this.ablaze)return;
     const lesson=this.mode==='drill';
     this.embers=Math.min(10,this.embers+1);
@@ -1499,7 +1521,7 @@ export class Battle {
     }
     const guard = allow && front && p.guard;
     let d = n * this.diff[2] * (guard ? 0.23 : 1) * (p.god ? 0.48 : 1) * (this.has(4) ? 0.88 : 1);
-    if (p.reprisal) d *= 0.25;
+    if (p.reprisal) d *= 0.60; // E grants 40% reduction during its existing active window
     p.hp = Math.max(0, p.hp - d);
     if (this.mode === 'drill') {
       if (!guard) this.practiceHits++;
@@ -1593,7 +1615,9 @@ export class Battle {
             a.break += 5*this.breakMultiplier;
             continue;
           }
+          const beforeDamage=this.total;
           this.hurt(a, b.damage * (this.has(9) ? 1.35 : 1), 4, p);
+          if(this.total>beforeDamage)this.creditRuin(b.ruinStrike);
           if (!this.active) return;
         }
         if (u >= 1) this.bullets.splice(i, 1);
