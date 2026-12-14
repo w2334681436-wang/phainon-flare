@@ -1726,7 +1726,7 @@ body.captured #skip::before {
 }
 .panel{
   width:min(94vw,640px);
-  max-height:calc(100vh - 2 * max(8px,var(--safeY)));
+  max-height:calc(100vh - 40px);
   max-height:calc(100dvh - 40px);
   min-height:0;
   padding:clamp(12px,2.2vw,30px);
