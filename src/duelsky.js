@@ -173,7 +173,7 @@ export function returnFlight(g, d) {
   p.attack = p.queue = null;
   p.inv = 1;
   const result = d.success >= 8 ? 1 : d.success <= 4 ? -1 : 0;
-  if (result > 0) g.clashes++;
+  g.clashRounds++;if(result>0){g.clashWins++;g.clashes++;}
   const bonus = result > 0 ? 1350 : result < 0 ? Math.round(32 * (g.has(4) ? 0.88 : 1)) : 0;
   const yaw = angle(p, a);
   g.airRecord = { wins: d.success, results: [...d.results], result, bonus };
