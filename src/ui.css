@@ -1725,7 +1725,7 @@ body.captured #skip::before {
   padding:max(8px,var(--safeY)) max(8px,var(--safeX));
 }
 .panel{
-  width:min(94vw,640px);
+  width:min(100%,640px);
   max-height:calc(100vh - 40px);
   max-height:calc(100dvh - 40px);
   min-height:0;
@@ -1733,12 +1733,12 @@ body.captured #skip::before {
   overscroll-behavior:contain;
   scrollbar-gutter:stable;
 }
-.panel.wide{width:min(94vw,800px)}
+.panel.wide{width:min(100%,800px)}
 .panel .head h2{font-size:clamp(20px,min(2.4vw,3.6vh),28px)}
 .panel .head{gap:clamp(8px,1.7vw,18px)}
 .panel .row{flex-wrap:wrap}
 .overlay.modal:has(.devices) .panel{
-  width:min(95vw,760px);
+  width:min(100%,760px);
   max-height:calc(100dvh - 40px);
   padding:clamp(12px,1.9vw,26px);
 }
@@ -1772,7 +1772,7 @@ body.captured #skip::before {
   .overlay.modal:has(.devices) .panel .qualityView{margin:5px 0}
 }
 .overlay.modal:has(.battleStats) .panel{
-  width:min(94vw,780px);
+  width:min(100%,780px);
   max-height:calc(100dvh - 40px);
   padding:clamp(13px,2.5vw,32px);
 }
