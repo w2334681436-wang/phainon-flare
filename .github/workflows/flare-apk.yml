@@ -28,7 +28,7 @@ jobs:
       - name: Build separate test application without replacing original installation
         run: |
           sed -i 's/package="cn.phainon.flare.solar"/package="cn.phainon.flare.solar.mouse"/' app/AndroidManifest.xml
-          sed -i 's/逐日/逐日 · 鼠标测试/g' app/res/values/strings.xml
+          find app/res/values -name '*.xml' -exec sed -i 's/逐日/逐日 · 鼠标测试/g' {} +
           bash app/build.sh
       - name: Sign standalone test APK and verify
         run: |
