@@ -6,6 +6,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceResponse;
 import android.widget.Toast;
@@ -205,10 +207,61 @@ public final class TheatreActivity extends Activity {
         startContent();
     }
 
+    // Relative mouse movement is delivered by Android, not absolute WebView
+    // cursor coordinates. No mouse pointer can reach system navigation while captured.
+    private final class MouseWebView extends WebView {
+        private float dx,dy;
+        private int buttons;
+        private boolean queued,wanted;
+        MouseWebView(){super(TheatreActivity.this);}
+        void capture(boolean on){
+            wanted=on;
+            if(on&&hasWindowFocus()){requestFocus();requestPointerCapture();}
+            else if(!on&&hasPointerCapture())releasePointerCapture();
+        }
+        @Override public void onPointerCaptureChange(boolean on){
+            super.onPointerCaptureChange(on);
+            dx=dy=0;buttons=0;queued=false;
+            if(this==web)evaluateJavascript("window.flareMouseCapture&&window.flareMouseCapture("+on+")",null);
+            if(on&&!wanted)releasePointerCapture();
+        }
+        private void flush(){
+            queued=false;
+            if(this!=web||!hasPointerCapture()){dx=dy=0;return;}
+            float scale=getResources().getDisplayMetrics().density;
+            float x=dx/scale,y=dy/scale;
+            dx=dy=0;
+            if(getRotation()==90f){float v=x;x=y;y=-v;}
+            if(Float.isFinite(x)&&Float.isFinite(y))
+                evaluateJavascript("window.flareMouseInput&&window.flareMouseInput("+x+","+y+","+buttons+")",null);
+        }
+        @Override public boolean onCapturedPointerEvent(MotionEvent e){
+            if(!wanted||!hasPointerCapture())return true;
+            final int action=e.getActionMasked();
+            if(action==MotionEvent.ACTION_MOVE||action==MotionEvent.ACTION_HOVER_MOVE){
+                for(int i=0;i<e.getHistorySize();i++){dx+=e.getHistoricalX(i);dy+=e.getHistoricalY(i);}
+                dx+=e.getX();dy+=e.getY();
+            }
+            int next=e.getButtonState()&7;
+            if(action==MotionEvent.ACTION_CANCEL)next=0;
+            if(next!=buttons){flush();buttons=next;flush();}
+            else if((dx!=0||dy!=0)&&!queued){queued=true;postOnAnimation(()->flush());}
+            return true;
+        }
+    }
+    public final class MouseBridge {
+        private final MouseWebView view;
+        MouseBridge(MouseWebView view){this.view=view;}
+        @JavascriptInterface public void capture(boolean on){
+            runOnUiThread(()->{if(view==web&&!paused&&!isFinishing())view.capture(on);});
+        }
+    }
     @SuppressLint("SetJavaScriptEnabled")
     private void launch() {
         stage.removeAllViews();
-        WebView v = web = new WebView(this);
+        MouseWebView v = new MouseWebView();web=v;
+        v.setFocusable(true);v.setFocusableInTouchMode(true);
+        v.addJavascriptInterface(new MouseBridge(v),"FlareMouse");
         v.setBackgroundColor(0xff110f18);
         v.setHorizontalScrollBarEnabled(false);
         v.setVerticalScrollBarEnabled(false);
@@ -289,9 +342,11 @@ public final class TheatreActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
         if (focus) immerse();
+        else if(web instanceof MouseWebView)((MouseWebView)web).capture(false);
     }
     @Override public void onPause() {
         paused = true;
+        if(web instanceof MouseWebView)((MouseWebView)web).capture(false);
         if (web != null) {
             web.evaluateJavascript("window.flarePause&&window.flarePause()",null);
             web.onPause();
