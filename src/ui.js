@@ -661,7 +661,7 @@ export class Overlay {
       this.opt.tracing = true;
       this.opt.music = 72;
       this.opt.foley = 91;
-      this.opt.quality = 3;
+      this.opt.quality = 0;
       this.call.change('music');
       this.call.change('quality');
       this.render();
