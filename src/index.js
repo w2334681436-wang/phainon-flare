@@ -24,7 +24,7 @@ const el = (id) => document.getElementById(id),
 import {compactDisplay as compact, renderScale} from './quality.js';
 const preferences = {
   sens: 100,
-  quality: 3,
+  quality: 0,
   contact: true,
   tracing: true,
   resolution: 100,
@@ -61,7 +61,7 @@ function readAim(touch){
 delete opt.assistCustom;
 opt.auto=readAim(opt.touch);
 for (const [k, fallback, min, max] of [
-  ['quality', 3, 0, 3],
+  ['quality', 0, 0, 3],
   ['resolution', 100, 50, 150],
   ['diff', 1, 0, 2],
   ['sens', 100, 1, 260],
@@ -102,6 +102,9 @@ let dragging = null,
   right = false,
   locked = false,
   lockPending = false,
+  lockRequestedAt = 0,
+  nativeLocked = false,
+  nativeButtons = 0,
   mousePoint = null,
   discardNextMouseDelta = true;
 let shock = 0,
@@ -299,6 +302,7 @@ function clearInput() {
   stick = {};
   aim = {};
   mouse = right = false;
+  nativeButtons=0;
   dragging = null;
   mousePoint = null;
   discardNextMouseDelta = true;
@@ -307,11 +311,15 @@ function release(keepSong = false) {
   clearInput();
   if (!keepSong) music.set(opt.sound, true);
   if (document.pointerLockElement) document.exitPointerLock?.();
+  window.FlareMouse?.capture(false);
+  lockPending=false;
 }
 function lock() {
-  if (locked || lockPending || opt.touch || !canvas.requestPointerLock) return;
+  if (locked || opt.touch || (lockPending&&performance.now()-lockRequestedAt<1000)) return;
   try {
-    lockPending = true;
+    lockPending = true;lockRequestedAt=performance.now();
+    if(window.FlareMouse){window.FlareMouse.capture(true);return;}
+    if(!canvas.requestPointerLock){lockPending=false;return;}
     let result = canvas.requestPointerLock();
     if (result?.catch)
       result.catch(() => {
@@ -327,7 +335,7 @@ function capture(film = false) {
   music.set(opt.sound);
   // A menu click on a tablet can come from either device. Acquire
   // pointer lock on the first playfield mouse click on hybrid hardware.
-  if(!film && (!compact||opt.inputMode==='keyboard'))lock();
+  if(!film && !opt.touch)lock();
 }
 function fullscreen() {
   const document = window.frameElement?.id === 'wideGame' ? window.parent.document : window.document;
@@ -446,7 +454,7 @@ function useDevice(device,manual=false) {
     opt.touch=next;
     opt.auto=readAim(next);
     game.auto=opt.auto;
-    if(next&&document.pointerLockElement===canvas)document.exitPointerLock?.();
+    if(next){if(document.pointerLockElement===canvas)document.exitPointerLock?.();window.FlareMouse?.capture(false);lockPending=false;}
     // Only the HUD needs a new layout. Reallocating render targets when
     // moving between cursor and touch is expensive on high-DPI tablets.
     if(ready){hud.resize(innerWidth,innerHeight,opt);needsStill=true}
@@ -470,17 +478,35 @@ function controls() {
   },true);
   document.addEventListener('pointerlockchange', () => {
     let was = locked;
-    locked = document.pointerLockElement === canvas;
+    locked = nativeLocked||document.pointerLockElement === canvas;
     document.body.classList.toggle('captured', locked);
     lockPending = false;
     mousePoint=null;discardNextMouseDelta=true;
     if(locked)dragging=null;
     if (was && !locked && !opt.touch && ui.page === 'play'&&!ui.rite) ui.pause();
-    if (locked && (ui.page !== 'play'||opt.touch)) document.exitPointerLock?.();
+    if (document.pointerLockElement===canvas && (ui.page !== 'play'||opt.touch)) document.exitPointerLock?.();
   });
   document.addEventListener('pointerlockerror', () => {
     lockPending = false;mousePoint=null;discardNextMouseDelta=false;
   });
+  // Native Android pointer capture is available on API 26+ even when WebView
+  // cannot implement browser Pointer Lock. Keep touch and menu interactions separate.
+  window.flareMouseCapture=(on)=>{
+    const was=nativeLocked;nativeLocked=!!on;locked=nativeLocked||document.pointerLockElement===canvas;
+    lockPending=false;mousePoint=null;discardNextMouseDelta=true;
+    document.body.classList.toggle('captured',locked);
+    if(!on&&was){clearInput();if(ui.page==='play'&&!opt.touch&&!ui.rite)ui.pause();}
+    if(on&&(ui.page!=='play'||opt.touch))window.FlareMouse?.capture(false);
+  };
+  window.flareMouseInput=(dx,dy,buttons)=>{
+    if(!nativeLocked||opt.touch||ui.page!=='play'||ui.rite)return;
+    if(entranceLocked(game.p)||transitionLocked()||!game.active){nativeButtons=buttons;mouse=right=false;return;}
+    // Relative deltas arrive once per Android display frame, not browser mouse events.
+    lookMouse(dx,dy);
+    const pressed=buttons&~nativeButtons;nativeButtons=buttons;
+    mouse=!!(buttons&1);right=!!(buttons&2);
+    if(pressed&1)game.command('atk');if(pressed&2)game.command('guard');if(pressed&4)game.command('lock');
+  };
   window.addEventListener('keydown', (e) => {
     if(e.code==='KeyB'&&ui.page==='play'&&!fireBadge.hidden){e.preventDefault();showFire(true);return;}
     if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&(cmd[e.code]||/^(Key[WASDXCP]|Digit[123]|Enter|Arrow.+)$/.test(e.code)))useDevice('keyboard');
@@ -550,6 +576,7 @@ function controls() {
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     if (ui.rite || ui.page !== 'play' || entranceLocked(game.p) || transitionLocked()) return;
+    if(nativeLocked&&e.pointerType==='mouse')return;
     e.preventDefault();
     if (e.pointerType === 'touch' || e.pointerType === 'pen' || (opt.touch && e.button===0)) {
       if(e.pointerType!=='mouse'&&locked){
@@ -594,13 +621,14 @@ function controls() {
     if (e.button === 1) game.command('lock');
   });
   document.addEventListener('mousemove', (e) => {
-    if(locked)lookMouse(e.movementX,e.movementY);
+    if(locked&&!nativeLocked&&!opt.touch&&!e.sourceCapabilities?.firesTouchEvents)lookMouse(e.movementX,e.movementY);
   });
   window.addEventListener('pointermove', (e) => {
     let id = e.pointerId;
     // Without pointer lock, track this pointer's actual screen coordinates.
     // Do not reuse movementX, which can contain a stale jump after lock failure.
-    if(e.pointerType==='mouse'&&id===dragging&&!locked){
+    if(e.pointerType==='mouse'&&!opt.touch&&!locked&&ui.page==='play'&&!ui.rite&&!e.sourceCapabilities?.firesTouchEvents){
+      if(window.FlareMouse&&!entranceLocked(game.p)&&!transitionLocked())lock();
       if(lockPending){mousePoint={x:e.clientX,y:e.clientY};return;}
       if(!mousePoint){mousePoint={x:e.clientX,y:e.clientY};return;}
       const dx=e.clientX-mousePoint.x,dy=e.clientY-mousePoint.y;
@@ -621,7 +649,7 @@ function controls() {
     }
   });
   const up = (e) => {
-    if (e.pointerType === 'mouse') {
+    if (e.pointerType === 'mouse'&&!nativeLocked) {
       if (e.button === 0) mouse = false;
       if (e.button === 2) right = false;
       if(e.buttons===0){dragging=null;mousePoint=null;}
@@ -633,7 +661,7 @@ function controls() {
   window.addEventListener('pointerup', up);
   canvas.addEventListener('lostpointercapture', up);
   window.addEventListener('mousedown', (e) => {
-    if (ui.rite || opt.touch || e.sourceCapabilities?.firesTouchEvents || ui.page !== 'play' || !locked || entranceLocked(game.p) || transitionLocked()) return;
+    if (nativeLocked || ui.rite || opt.touch || e.sourceCapabilities?.firesTouchEvents || ui.page !== 'play' || !locked || entranceLocked(game.p) || transitionLocked()) return;
     if (e.button === 0 && !mouse) {
       mouse = true;
       game.command('atk');
@@ -645,6 +673,7 @@ function controls() {
   });
   window.addEventListener('pointercancel', up);
   window.addEventListener('mouseup', (e) => {
+    if(nativeLocked)return;
     mouse=!!(e.buttons&1);right=!!(e.buttons&2);
     if(e.buttons===0){dragging=null;mousePoint=null;}
   });
