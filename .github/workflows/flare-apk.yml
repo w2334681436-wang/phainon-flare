@@ -1,11 +1,11 @@
-name: 耀斑逐日 APK 测试包
+name: Build 9 native mouse test APK
 on:
   push:
-    branches: ['fix/flare-audio-entrance-gravity']
+    branches: ['fix/flare-build6-ui-balance']
     paths: ['.github/workflows/flare-apk.yml']
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -24,24 +24,25 @@ jobs:
           java-version: '21'
       - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - run: npm ci
-      - run: bash app/build.sh
+      - run: npm test
+      - name: Build separate test application without replacing original installation
+        run: |
+          sed -i 's/package="cn.phainon.flare.solar"/package="cn.phainon.flare.solar.mouse"/' app/AndroidManifest.xml
+          sed -i 's/逐日/逐日 · 鼠标测试/g' app/res/values/strings.xml
+          bash app/build.sh
       - name: Sign standalone test APK and verify
         run: |
           set -eu
-          keytool -genkeypair -keystore "$RUNNER_TEMP/flare-test.jks" -storepass android -keypass android -alias flaretest -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Flare Test Build"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/flare-test.jks" -storepass android -keypass android -alias flaretest -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Flare Mouse Test Build"
           BT="$ANDROID_HOME/build-tools/35.0.0"
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/flare-test.jks" --ks-pass pass:android --key-pass pass:android --out out/Flare-build3-test.apk out/Flare-aligned-unsigned.apk
-          "$BT/apksigner" verify --verbose out/Flare-build3-test.apk
-          unzip -p out/Flare-build3-test.apk assets/index.html | cmp - Flare.html
-          sha256sum out/Flare-build3-test.apk Flare.html
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/flare-test.jks" --ks-pass pass:android --key-pass pass:android --out out/Flare-Build9-MouseTest.apk out/Flare-aligned-unsigned.apk
+          "$BT/apksigner" verify --verbose out/Flare-Build9-MouseTest.apk
+          unzip -p out/Flare-Build9-MouseTest.apk assets/index.html | cmp - Flare.html
+          sha256sum out/Flare-Build9-MouseTest.apk Flare.html
       - uses: actions/upload-artifact@v4
         with:
-          name: Flare-build3-test
+          name: Flare-Build9-MouseTest
           path: |
-            out/Flare-build3-test.apk
+            out/Flare-Build9-MouseTest.apk
             Flare.html
-      - name: Attach test package separately, preserving official APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release upload v1.0 out/Flare-build3-test.apk --repo "$GITHUB_REPOSITORY"
+          if-no-files-found: error
